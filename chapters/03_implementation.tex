@@ -1,100 +1,195 @@
 % ================= CHƯƠNG 3: TRIỂN KHAI =================
-\chapter{TRIỂN KHAI HỆ THỐNG}
+\chapter{TRIỂN KHAI}
 \label{chap:trien_khai}
 
-\section{Thiết kế hệ thống chi tiết và giải pháp công nghệ}
-\label{sec:thiet_ke_chi_tiet}
+\section{Thiết kế hệ thống}
+\label{sec:thiet_ke_he_thong}
 
-\subsection{Công nghệ và kỹ thuật áp dụng ở Frontend Mobile}
+Hệ thống PetCareApp được xây dựng trên nền tảng Android Native theo kiến trúc Mobile-to-BaaS (Backend-as-a-Service). Ứng dụng kết hợp Jetpack Compose để phát triển giao diện, Firebase để cung cấp các dịch vụ đám mây, Gemini AI để phân tích hình ảnh thú cưng, OpenStreetMap (OSM) và Overpass API để cung cấp dữ liệu bản đồ và cơ sở thú y, cùng dịch vụ vị trí trên Android để xác định vị trí người dùng.
+
+\subsection{Công nghệ và kỹ thuật sử dụng ở Frontend}
 \label{subsec:cong_nghe_frontend}
 
-Toàn bộ ứng dụng PetCareApp được lập trình bằng ngôn ngữ \textbf{Kotlin} trên nền tảng \textbf{Android Native}, tận dụng tối đa các thư viện hiện đại thuộc bộ giải pháp Android Jetpack của Google.
+Phần ứng dụng di động của PetCareApp được phát triển bằng Kotlin trên nền tảng Android Native. Kotlin Coroutines và Flow được sử dụng để xử lý các tác vụ bất đồng bộ và luồng dữ liệu giữa các thành phần trong ứng dụng. Dự án sử dụng Android SDK với \texttt{compileSdk = 37}, \texttt{targetSdk = 37} và \texttt{minSdk = 24}, hỗ trợ các thiết bị chạy Android 7.0 trở lên (các thông số này cần được đối chiếu với cấu hình thực tế của dự án trước khi hoàn thiện báo cáo).
 
-Về giao diện người dùng, toàn bộ cây giao diện (UI Tree) được xây dựng theo mô hình Declarative UI với \textbf{Jetpack Compose} và \textbf{Material Design 3}. Nhóm phát triển không sử dụng bất kỳ tệp XML layout nào, giúp mã nguồn trở nên đồng nhất, dễ đọc và dễ bảo trì. Giao diện áp dụng bộ màu sắc và kiểu chữ hiện đại của hệ thống Material You với màu chủ đạo xanh lá thiên nhiên (\texttt{0xFF338C63}) biểu trưng cho sự sống và sức khỏe của vật nuôi, kết hợp cùng các thẻ nền bo cong mềm mại (\texttt{RoundedCornerShape(16.dp)}).
+\textbf{Framework giao diện:} Giao diện được xây dựng bằng Jetpack Compose theo phương pháp khai báo. Compose giúp tổ chức giao diện thành các thành phần có thể tái sử dụng và hỗ trợ quản lý trạng thái giao diện. Ứng dụng sử dụng Material Design 3 để xây dựng các thành phần như thẻ thông tin, hộp thoại, thanh tiêu đề, thanh điều hướng và bảng chọn ở cạnh dưới màn hình, giúp giao diện có tính nhất quán trong toàn bộ ứng dụng.
 
-Về điều hướng màn hình, hệ thống phân tách luồng chuyển trang tập trung vào hai tệp riêng biệt là \texttt{AppRoute.kt} (chứa các hằng số định danh route) và \texttt{AppNavHost.kt} (quản lý đồ thị chuyển trang \texttt{NavHost}). Cách tổ chức này giúp kiểm soát luồng di chuyển an toàn, truyền tham số tường minh và dễ dàng tái thiết lập ngăn xếp màn hình (Back Stack) như minh họa trong Đoạn mã~\ref{lst:navhost_snippet}.
+\textbf{Điều hướng và kiến trúc ứng dụng:} PetCareApp áp dụng mô hình Single-Activity Architecture, trong đó \texttt{MainActivity} là Activity chính của ứng dụng. Jetpack Navigation Compose được sử dụng để quản lý việc chuyển đổi giữa các màn hình thông qua các tuyến điều hướng (Route) và tham số định danh.
 
-\begin{lstlisting}[language=Java, caption={Đoạn mã cấu hình điều hướng trong AppNavHost.kt}, label={lst:navhost_snippet}]
-NavHost(
-    navController = navController,
-    startDestination = AppRoute.HOME
-) {
-    composable(AppRoute.HOME) { HomeScreen(navController) }
-    composable(AppRoute.HEALTH) { HealthScreen(navController) }
-    composable(AppRoute.CALENDAR) { CalendarScreen(navController) }
-    composable(AppRoute.MAP) { MapScreen(navController) }
-    composable(AppRoute.PROFILE) { ProfileScreen(navController) }
-    composable(AppRoute.ADD_PET_HANDMADE) { 
-        AddPetHandmadeScreen(navController) 
-    }
-}
-\end{lstlisting}
+\textbf{Quản lý trạng thái và vòng đời:} Jetpack Lifecycle ViewModel được sử dụng để quản lý trạng thái giao diện và tách trạng thái khỏi vòng đời của Activity. Cách tổ chức này hỗ trợ duy trì dữ liệu giao diện khi xảy ra thay đổi cấu hình thiết bị, chẳng hạn như xoay màn hình. \texttt{StateFlow} và \texttt{MutableStateFlow} được sử dụng để truyền dữ liệu giữa Repository, ViewModel và giao diện Compose; ViewModel tiếp nhận dữ liệu, xử lý nghiệp vụ và cung cấp trạng thái để giao diện hiển thị.
 
-Để tránh việc chặn luồng chính (Main Thread / UI Thread) gây hiện tượng treo ứng dụng (Application Not Responding -- ANR), mọi tác vụ tính toán, đọc dữ liệu từ bộ nhớ hoặc truy vấn mạng đều được đưa vào các khối \textbf{Kotlin Coroutines} chạy trên bộ điều phối ngầm (\texttt{Dispatchers.IO}). Trạng thái của các màn hình được biểu diễn thông qua đối tượng \texttt{StateFlow}, cho phép giao diện người dùng đăng ký lắng nghe thông qua hàm mở rộng \texttt{collectAsState()} và tự động vẽ lại chính xác các phần tử khi có sự thay đổi giá trị.
+\textbf{Xử lý hình ảnh và bộ nhớ đệm:} Coil Compose được sử dụng để tải và hiển thị hình ảnh trong ứng dụng, bao gồm ảnh đại diện thú cưng, ảnh tiêm chủng và ảnh hồ sơ khám bệnh. Thư viện hỗ trợ bộ nhớ đệm trong RAM và trên thiết bị, giúp hạn chế việc tải lại hình ảnh khi người dùng xem lại nội dung.
 
-\subsection{Công nghệ và kỹ thuật áp dụng ở Backend}
+\textbf{Thông báo và báo thức trên thiết bị:} Ứng dụng sử dụng \texttt{AlarmManager} và \texttt{NotificationManager} của Android để thiết lập lịch nhắc nhở cho các hoạt động chăm sóc thú cưng như ăn uống, tắm rửa, uống thuốc và tiêm phòng. Các \texttt{BroadcastReceiver} như \texttt{PetAlarmReceiver} và \texttt{BootReminderReceiver} tiếp nhận sự kiện báo thức; đồng thời ứng dụng cũng có thể đặt lại lịch nhắc nhở sau khi thiết bị khởi động lại thông qua sự kiện \texttt{RECEIVE\_BOOT\_COMPLETED}.
+
+\subsection{Công nghệ và kỹ thuật sử dụng ở Backend}
 \label{subsec:cong_nghe_backend}
 
-Hạ tầng Backend của hệ thống được xây dựng trên nền tảng đám mây Google Firebase. Để thay thế thư viện GoogleSignInClient cũ đã ngừng hỗ trợ, ứng dụng tích hợp \texttt{androidx.credentials.CredentialManager}, mang lại trải nghiệm đăng nhập sinh trắc học và một chạm nhanh chóng, đồng thời hỗ trợ đồng bộ mật khẩu qua Google Password Manager.
+PetCareApp sử dụng mô hình Backend-as-a-Service trên nền tảng Google Firebase. Ứng dụng kết nối trực tiếp với các dịch vụ Firebase thông qua Firebase SDK, nhờ đó không cần tự xây dựng và vận hành máy chủ backend riêng.
 
-Bên cạnh đó, lớp \texttt{PetRepository} thiết lập cơ chế tự động theo dõi phiên làm việc của người dùng thông qua \texttt{auth.addAuthStateListener}. Khi người dùng đăng xuất hoặc hết hạn phiên, trạng thái tài khoản sẽ tự động xóa bộ nhớ đệm và chuyển hướng về màn hình đăng nhập. Đồng thời, ứng dụng đăng ký các bộ lắng nghe sự kiện thời gian thực (Real-time Snapshot) trên các collection \texttt{pets} và \texttt{schedules}; nhờ đó, khi một thành viên trong gia đình thêm hoặc sửa đổi dữ liệu từ thiết bị khác, dữ liệu trên máy người dùng sẽ được cập nhật đồng thời mà không cần thao tác vuốt làm mới.
+\textbf{Firebase Authentication:} Quản lý các chức năng đăng ký, đăng nhập và xác thực người dùng. Hệ thống hỗ trợ đăng nhập bằng email và mật khẩu, khôi phục mật khẩu qua email và đăng nhập bằng tài khoản Google.
 
-\subsection{Tổ chức cơ sở dữ liệu Cloud Firestore}
+\textbf{Firebase App Check:} Được sử dụng để hỗ trợ xác minh yêu cầu gửi đến các dịch vụ Firebase từ ứng dụng hợp lệ. Play Integrity Provider được sử dụng trong môi trường triển khai, còn Debug Provider hỗ trợ kiểm thử trong quá trình phát triển.
+
+\textbf{Firebase Crashlytics:} Ghi nhận và báo cáo các sự cố phát sinh trong ứng dụng. Thông tin lỗi giúp nhóm phát triển theo dõi sự cố, xác định nguyên nhân và xử lý các vấn đề ảnh hưởng đến độ ổn định của ứng dụng.
+
+\textbf{Firebase AI và Vertex AI Client SDK:} Được sử dụng để kết nối ứng dụng với mô hình AI trên nền tảng đám mây của Google. Chức năng này hỗ trợ phân tích hình ảnh thú cưng và trả về thông tin để ứng dụng sử dụng trong quá trình tạo hồ sơ.
+
+\subsection{Cơ sở dữ liệu được sử dụng}
 \label{subsec:csdl_su_dung}
 
-Cơ sở dữ liệu được tổ chức theo kiến trúc tập trung phân cấp. Mỗi tài liệu trong collection \texttt{pets} nắm giữ các thông số nhận dạng duy nhất và gắn liền với định danh người sở hữu (\texttt{userId}). Các collection con như \texttt{vaccinations}, \texttt{medications}, \texttt{schedules} đều chứa trường khóa ngoại \texttt{petId}, giúp ứng dụng thực hiện truy vấn lọc theo điều kiện nhanh chóng như thể hiện trong Đoạn mã~\ref{lst:firestore_query}.
+PetCareApp kết hợp cơ sở dữ liệu đám mây với lưu trữ cục bộ trên thiết bị. Cơ sở dữ liệu đám mây phục vụ việc lưu trữ và đồng bộ dữ liệu; lưu trữ cục bộ dùng cho các tùy chọn ứng dụng và hỗ trợ truy xuất dữ liệu phù hợp với nhu cầu sử dụng.
 
-\begin{lstlisting}[language=Java, caption={Đoạn truy vấn lọc dữ liệu theo petId trong Firestore}, label={lst:firestore_query}]
-firestore.collection("vaccinations")
-    .whereEqualTo("petId", currentSelectedPetId)
-    .orderBy("dateTime", Query.Direction.DESCENDING)
-    .addSnapshotListener { snapshot, error -> ... }
-\end{lstlisting}
+\textbf{Cơ sở dữ liệu đám mây:} Google Cloud Firestore là cơ sở dữ liệu NoSQL hướng tài liệu. Dữ liệu được tổ chức theo Collection và Document, đồng thời hỗ trợ lắng nghe các thay đổi dữ liệu theo thời gian thực. Các Collection chính của hệ thống gồm: \texttt{users} lưu thông tin hồ sơ người dùng như UID, họ tên, email, số điện thoại, ảnh đại diện và ảnh bìa; \texttt{pets} lưu thông tin thú cưng như tên, giống loài, tuổi, giới tính, cân nặng, tình trạng triệt sản, ảnh đại diện và trạng thái yêu thích; \texttt{vaccinations} lưu lịch sử tiêm chủng và lịch tiêm phòng tiếp theo; \texttt{medications} lưu thông tin đơn thuốc và lịch uống thuốc; \texttt{weight\_records} lưu nhật ký cân nặng theo thời gian; \texttt{medical\_records} lưu hồ sơ khám bệnh, chẩn đoán và hình ảnh liên quan; và \texttt{schedules} lưu lịch chăm sóc và lịch hẹn của thú cưng. Firestore Security Rules được sử dụng để kiểm soát quyền truy cập dữ liệu ở phía máy chủ, bảo đảm người dùng chỉ được phép đọc hoặc ghi dữ liệu thuộc phạm vi tài khoản của mình theo các quy tắc được cấu hình.
 
-Các chỉ mục tổng hợp (Composite Indexes) được đánh dấu trên cặp trường \texttt{(petId, dateTime)} và \texttt{(category, distance)} nhằm tối ưu thời gian truy vấn xuống dưới 50ms ngay cả khi dữ liệu tăng trưởng lớn.
+\textbf{Lưu trữ cục bộ:} Jetpack DataStore Preferences được sử dụng để lưu các tùy chọn riêng trên thiết bị, chẳng hạn như đơn vị cân nặng, chế độ giao diện và thiết lập thông báo hoặc âm thanh báo thức.
 
-\section{Quy trình thực hiện dự án theo mô hình Agile/Scrum}
-\label{sec:quy_trinh_thuc_hien}
+\textbf{Bộ nhớ đệm trong ứng dụng:} \texttt{PetRepository} duy trì dữ liệu tạm thời trong bộ nhớ thông qua \texttt{StateFlow}. Cơ chế này giúp giao diện có thể hiển thị dữ liệu đang có trong bộ nhớ trong khi ứng dụng truy xuất dữ liệu mới từ Firestore.
 
-Nhóm đề tài áp dụng phương pháp phát triển phần mềm linh hoạt (Agile) theo khung làm việc Scrum, chia nhỏ toàn bộ khối lượng công việc thành 5 Sprint kế tiếp nhau.
+\subsection{Các mô hình được sử dụng}
+\label{subsec:cac_mo_hinh}
 
-Trong \textbf{Sprint 1 (Phân tích nghiệp vụ và Thiết kế giao diện, tuần 1 -- 2)}, nhóm khảo sát nhu cầu thực tế của người nuôi thú cưng tại TP.HCM, thiết kế hoàn thiện bộ Prototype gồm 41 màn hình và 161 luồng liên kết tương tác trên Figma, đồng thời khởi tạo cấu trúc dự án Android Studio, cấu hình Gradle và kết nối Git Repository.
+\textbf{Mô hình kiến trúc phần mềm:} PetCareApp sử dụng kiến trúc MVVM (Model--View--ViewModel). View là các màn hình được xây dựng bằng Compose, chịu trách nhiệm hiển thị dữ liệu và tiếp nhận tương tác của người dùng; ViewModel xử lý logic nghiệp vụ và cung cấp trạng thái giao diện cho View; còn Model định nghĩa các lớp dữ liệu đại diện cho những đối tượng trong hệ thống như thú cưng, lịch tiêm, thuốc và hồ sơ khám bệnh. Ứng dụng cũng sử dụng Repository Pattern để tập trung việc truy xuất và quản lý dữ liệu. Các Repository như \texttt{PetRepository}, \texttt{PlacesRepository} và \texttt{SettingsRepository} cung cấp dữ liệu cho ViewModel, đồng thời che giấu chi tiết về nguồn dữ liệu như Firestore, DataStore hoặc Overpass API.
 
-Tiếp theo ở \textbf{Sprint 2 (Hiện thực hóa giao diện người dùng và Điều hướng, tuần 3 -- 4)}, nhóm xây dựng các Composable UI dùng chung (\texttt{PetCareTextField}, \texttt{PetCareTabBar}, \texttt{PetCareTopAppBar}), lập trình các màn hình chức năng (xác thực, trang chủ, sức khỏe, lịch trình, bản đồ, hồ sơ cá nhân) và cấu hình luồng điều hướng tập trung qua \texttt{AppNavHost}.
+\textbf{Mô hình trí tuệ nhân tạo:} Ứng dụng sử dụng mô hình Gemini 3.5 Flash-Lite (\texttt{gemini-3.5-flash-lite}) để phân tích hình ảnh thú cưng. Quy trình bắt đầu khi người dùng chụp ảnh hoặc chọn ảnh từ thư viện; ứng dụng gửi ảnh cùng câu lệnh yêu cầu đến mô hình AI để phân tích đặc điểm hình ảnh. Kết quả phân tích được trả về dưới dạng dữ liệu có cấu trúc để ứng dụng xử lý, dự kiến trích xuất gồm giống loài, loại động vật, cân nặng ước tính và mô tả tính cách, giúp người dùng xem lại trước khi điền thông tin thú cưng.
 
-Sang \textbf{Sprint 3 (Xây dựng tầng Logic và Mô hình dữ liệu, tuần 5 -- 6)}, nhóm khởi tạo các Data Class trong \texttt{PetModels.kt}, xây dựng kho lưu trữ trung tâm \texttt{PetRepository} quản lý luồng dữ liệu \texttt{MutableStateFlow}, và cài đặt các lớp ViewModel (\texttt{HomeViewModel}, \texttt{HealthViewModel}, \texttt{CalendarViewModel}, \texttt{MapViewModel}) để tiếp nhận tương tác từ UI và chuyển giao dữ liệu.
+\subsection{API và dịch vụ bên thứ ba}
+\label{subsec:api_ben_thu_ba}
 
-Tại \textbf{Sprint 4 (Tích hợp Đám mây Firebase, Bản đồ OpenStreetMap và AI, tuần 7 -- 8)}, nhóm kết nối Firebase SDK (Authentication, Cloud Firestore, Firebase AI Logic), tích hợp thư viện bản đồ mở \texttt{osmdroid} kết hợp dịch vụ định tuyến OSRM và bộ cung cấp vị trí \texttt{FusedLocationProviderClient}, đồng thời xử lý xin cấp quyền động thời gian thực (\texttt{ACCESS\_FINE\_LOCATION}, \texttt{POST\_NOTIFICATIONS}).
+\textbf{Bản đồ OpenStreetMap:} Được sử dụng để hiển thị khu vực tìm kiếm cơ sở thú y. Ứng dụng hiển thị các vị trí trên bản đồ, đánh dấu cơ sở và cho phép người dùng quan sát khu vực xung quanh với dữ liệu bản đồ lấy từ OpenStreetMap và dữ liệu cơ sở thú y truy vấn qua Overpass API.
 
-Cuối cùng ở \textbf{Sprint 5 (Kiểm thử, Tối ưu hóa hiệu năng và Đóng gói, tuần 9 -- 10)}, nhóm thực hiện kiểm thử hộp đen (Black-box Testing) trên nhiều tình huống thực tế, kiểm tra và khắc phục lỗi rò rỉ bộ nhớ, xử lý ngoại lệ mất kết nối mạng, tối ưu hóa dung lượng APK bằng R8/Proguard và hoàn thiện báo cáo khoa học.
+\textbf{Google Location Services:} Cung cấp \texttt{FusedLocationProviderClient} để xác định vị trí hiện tại của người dùng bằng cách kết hợp dữ liệu vị trí khả dụng trên thiết bị như GPS, Wi-Fi và mạng di động.
 
-\section{Quản lý tiến độ và Quản lý mã nguồn}
+\textbf{OpenStreetMap Overpass API:} Được sử dụng để truy vấn dữ liệu địa lý về các cơ sở thú y như phòng khám, bệnh viện thú y và cửa hàng chăm sóc thú cưng trong phạm vi bán kính quanh vị trí người dùng thông qua endpoint \url{https://overpass-api.de/api/interpreter}.
+
+\textbf{Google Credential Manager API và Google Identity:} Hỗ trợ quy trình đăng nhập bằng tài khoản Google trên Android. Sau khi người dùng xác thực, ứng dụng sử dụng thông tin xác thực nhận được để đăng nhập vào Firebase Authentication.
+
+\section{Quy trình}
+\label{sec:quy_trinh}
+
+Phần này trình bày quy trình hoạt động của các chức năng chính trong ứng dụng PetCareApp, gồm xác thực người dùng, quản lý hồ sơ thú cưng, theo dõi sức khỏe, lập lịch nhắc nhở và tìm kiếm cơ sở thú y. Ứng dụng được phát triển trên nền tảng Android bằng Kotlin, sử dụng Jetpack Compose để xây dựng giao diện và kiến trúc MVVM kết hợp Repository Pattern để tổ chức các thành phần xử lý.
+
+\subsection{Công nghệ cho xác thực người dùng}
+\label{subsec:qt_xac_thuc}
+
+Công nghệ cốt lõi sử dụng gồm Kotlin, Jetpack Compose, Firebase Authentication và Credential Manager API. Chức năng xác thực cho phép người dùng đăng ký, đăng nhập và khôi phục mật khẩu. Tại giao diện ứng dụng, người dùng chọn phương thức đăng nhập bằng email và mật khẩu hoặc tài khoản Google. Thông tin xác thực được chuyển đến Firebase Authentication để kiểm tra; nếu thông tin hợp lệ, hệ thống xác thực tài khoản và cho phép người dùng tiếp tục sử dụng các chức năng của ứng dụng.
+
+Đối với phương thức Google Sign-In, ứng dụng sử dụng Credential Manager API để hỗ trợ quá trình lựa chọn và xác thực tài khoản Google. Khi người dùng quên mật khẩu, họ có thể yêu cầu gửi liên kết đặt lại mật khẩu qua email. Sau khi đăng nhập, người dùng có thể cập nhật một số thông tin cá nhân như tên hiển thị, số điện thoại, ảnh đại diện và màu nền trang cá nhân. Ví dụ, người dùng nhập địa chỉ email và mật khẩu đã đăng ký để Firebase Authentication kiểm tra; nếu xác thực thành công sẽ được truy cập ứng dụng, còn trường hợp quên mật khẩu thì nhập email tài khoản để nhận hướng dẫn đặt lại mật khẩu.
+
+\subsection{Công nghệ cho quản lý thú cưng và nhận diện hình ảnh bằng AI}
+\label{subsec:qt_quan_ly_thu_cung}
+
+Công nghệ cốt lõi sử dụng gồm Kotlin, Jetpack Compose, Firebase AI (Gemini), Cloud Firestore và Coil. Chức năng quản lý thú cưng cho phép người dùng thêm mới, xem, chỉnh sửa và xóa hồ sơ. Người dùng có thể nhập thông tin thủ công hoặc chụp ảnh thú cưng hay chọn ảnh có sẵn trong thiết bị để hệ thống hỗ trợ phân tích. Ảnh được gửi đến mô hình Gemini thông qua Firebase AI; mô hình phân tích ảnh và trả về các thông tin gợi ý gồm giống loài, cân nặng lý tưởng và đặc điểm tính cách.
+
+Kết quả nhận diện được đưa vào biểu mẫu để người dùng xem lại và chỉnh sửa trước khi xác nhận lưu hồ sơ lên Cloud Firestore. Người dùng cũng có thể đánh dấu thú cưng yêu thích, trong đó Coil hỗ trợ tải và lưu bộ nhớ đệm hình ảnh để hiển thị trên giao diện. Ví dụ, khi người dùng chọn ảnh một chú chó và nhập tên ``Mít'', Gemini có thể đề xuất giống chó Poodle, đưa ra cân nặng lý tưởng và một số đặc điểm tính cách để người dùng kiểm tra, bổ sung thông tin và lưu hồ sơ.
+
+\subsection{Công nghệ cho hồ sơ sức khỏe và y tế}
+\label{subsec:qt_suc_khoe}
+
+Công nghệ cốt lõi sử dụng gồm Kotlin, Jetpack Compose, kiến trúc MVVM, Repository Pattern và Cloud Firestore. Phân hệ hồ sơ sức khỏe giúp người dùng lưu lại thông tin y tế theo từng thú cưng, bao gồm lịch sử tiêm chủng, cân nặng theo thời gian, lịch sử khám bệnh, thông tin bác sĩ điều trị và ảnh đơn thuốc hoặc hóa đơn khám. Người dùng chọn thú cưng cần cập nhật, nhập nội dung liên quan và lưu lại để tra cứu khi cần.
+
+Đối với sổ tiêm chủng, người dùng ghi nhận loại vắc-xin đã tiêm và mốc hẹn tiêm nhắc lại (chẳng hạn hồ sơ của ``Mít'' ghi nhận mũi tiêm ngày 10/10/2025 và ngày hẹn tiêm tiếp theo). Với chức năng theo dõi cân nặng, người dùng nhập chỉ số mới tại từng thời điểm để quan sát sự thay đổi trong quá trình chăm sóc. Các thông tin khám bệnh và đơn thuốc được lưu cùng hồ sơ của thú cưng, giúp người nuôi theo dõi tình trạng sức khỏe có hệ thống hơn.
+
+\subsection{Công nghệ cho lập lịch và nhắc nhở}
+\label{subsec:qt_lich_nhac}
+
+Công nghệ cốt lõi sử dụng gồm Kotlin, Jetpack Compose, \texttt{AlarmManager}, \texttt{BroadcastReceiver} và Notification. Chức năng lập lịch cho phép người dùng tạo lịch chăm sóc cho thú cưng như cho ăn, tắm rửa, tiêm phòng, khám bệnh hoặc uống thuốc. Người dùng chọn nội dung công việc và thời gian cần nhắc; ứng dụng sử dụng \texttt{AlarmManager} để đăng ký báo thức trên thiết bị Android. Khi đến thời gian đã thiết lập, hệ thống kích hoạt \texttt{BroadcastReceiver} để xử lý sự kiện và hiển thị thông báo nhắc nhở.
+
+Ví dụ, khi người dùng tạo lịch ``Cho Mít uống thuốc'' vào lúc 20 giờ, ứng dụng sẽ phát thông báo đúng thời điểm để nhắc nhở ngay cả khi thiết bị đang ở chế độ tiết kiệm năng lượng Doze Mode. Ngoài ra, ứng dụng còn sử dụng \texttt{BroadcastReceiver} để tiếp nhận sự kiện \texttt{BOOT\_COMPLETED}; khi điện thoại khởi động lại, thành phần này hỗ trợ nạp lại các báo thức vào hệ thống Android để không làm mất các lịch nhắc đã thiết lập.
+
+\subsection{Công nghệ cho tìm kiếm cơ sở thú y và dẫn đường}
+\label{subsec:qt_tim_kiem_ban_do}
+
+Công nghệ cốt lõi sử dụng gồm \texttt{FusedLocationProviderClient}, OpenStreetMap (OSM), Overpass API và công thức Haversine. Khi người dùng sử dụng chức năng tìm kiếm cơ sở thú y, ứng dụng lấy vị trí thiết bị thông qua \texttt{FusedLocationProviderClient} và dùng tọa độ này làm điểm xuất phát để truy vấn Overpass API tìm các phòng khám, cửa hàng hoặc spa thú y trong bán kính 10 km.
+
+Sau khi nhận danh sách địa điểm, ứng dụng áp dụng công thức Haversine để tính khoảng cách giữa vị trí người dùng và từng cơ sở, rồi sắp xếp kết quả từ gần đến xa và hiển thị dấu vị trí trên bản đồ OpenStreetMap. Người dùng có thể chọn một địa điểm trên bản đồ và nhấn nút chỉ đường để mở Google Maps xem lộ trình (ví dụ chọn một phòng khám cách vị trí hiện tại 1,2 km).
+
+\subsection{Công nghệ cho quản lý dữ liệu và bảo mật}
+\label{subsec:qt_du_lieu_bao_mat}
+
+Công nghệ cốt lõi sử dụng gồm Cloud Firestore, Firebase Authentication, Firebase App Check và DataStore Preferences. Các thao tác tạo, đọc, cập nhật và xóa hồ sơ thú cưng được thực hiện thông qua các thành phần giao diện, tầng xử lý nghiệp vụ và tầng dữ liệu theo mô hình Repository Pattern, với sự hỗ trợ cập nhật thời gian thực và xem dữ liệu ngoại tuyến của Firestore.
+
+Firebase Authentication cung cấp thông tin tài khoản đã xác thực, trong khi Firestore Security Rules giới hạn người dùng chỉ được thao tác trên dữ liệu thuộc tài khoản của mình. Firebase App Check sử dụng Play Integrity để xác thực yêu cầu gửi đến các dịch vụ Firebase, còn DataStore Preferences lưu các tùy chọn cục bộ như đơn vị đo lường và tùy chọn giao diện. Ví dụ, khi người dùng cập nhật cân nặng của ``Mít'', quy tắc bảo mật kiểm tra quyền truy cập của tài khoản trước khi cho phép ghi lên Cloud Firestore; khi thiết bị ngoại tuyến, Firestore hỗ trợ xem dữ liệu trong bộ nhớ đệm và đồng bộ lại theo cơ chế của dịch vụ.
+
+\section{Quản lý tiến độ}
 \label{sec:quan_ly_tien_do}
 
-Dự án được quản lý phiên bản mã nguồn chặt chẽ trên nền tảng GitHub tại địa chỉ \url{https://github.com/xinbato/PetCareApp}. Nhóm áp dụng quy trình Git Flow, trong đó nhánh \texttt{main} luôn phản ánh trạng thái ổn định nhất của ứng dụng; các tính năng mới được phát triển độc lập trên các nhánh tính năng riêng biệt (\texttt{feature/auth}, \texttt{feature/health}, \texttt{feature/map}). Mọi đóng góp mã nguồn đều phải thông qua Pull Request để ít nhất một thành viên khác trong nhóm kiểm duyệt và chạy kiểm thử cục bộ trước khi hòa trộn (merge) vào nhánh chính.
-
-\section{Nhận diện rủi ro và Phương án xử lý}
-\label{sec:quan_ly_rui_ro}
-
-Trong quá trình triển khai, nhóm đã dự liệu và xây dựng các giải pháp khắc phục các sự cố kỹ thuật tiềm ẩn như trình bày ở Bảng~\ref{tab:bang_rui_ro}.
+Dự án PetCareApp được thực hiện từ ngày 20/08/2025 đến ngày 30/11/2025 với sự tham gia của ba thành viên. Trong thời gian triển khai, nhóm sử dụng GitHub để quản lý mã nguồn, theo dõi lịch sử thay đổi, tổ chức các nhánh phát triển và quản lý công việc thông qua GitHub Issues tại kho lưu trữ GitHub PetCareApp. Bên cạnh đó, nhóm sử dụng Figma để thiết kế và xây dựng bản mẫu giao diện; việc thống nhất thiết kế UI/UX trước khi lập trình giúp các thành viên có định hướng chung khi triển khai các chức năng của ứng dụng, bao gồm quản lý công việc, nhắc lịch, ghi chú và tiêm chủng. Tiến độ thực hiện chi tiết từng giai đoạn được trình bày ở Bảng~\ref{tab:tien_do_du_an}.
 
 \begin{table}[H]
-    \caption{Bảng nhận diện rủi ro và biện pháp xử lý trong dự án PetCareApp}
-    \label{tab:bang_rui_ro}
+    \caption{Tiến độ thực hiện dự án PetCareApp theo giai đoạn}
+    \label{tab:tien_do_du_an}
     \centering
-    \renewcommand{\arraystretch}{1.2}
-    \begin{tabularx}{\textwidth}{|l|X|X|}
+    \renewcommand{\arraystretch}{1.1}
+    \fontsize{9}{11}\selectfont
+    \begin{tabularx}{\textwidth}{|c|p{2.7cm}|p{2.3cm}|X|X|}
         \hline
-        \textbf{Phân loại rủi ro} & \textbf{Hiện tượng tiềm ẩn} & \textbf{Biện pháp khắc phục} \\ \hline
-        Kết nối mạng & Mất mạng Internet đột ngột khi người dùng đang cập nhật dữ liệu tiêm chủng/thuốc. & Kích hoạt chế độ lưu đệm ngoại tuyến (Offline Persistence) của Cloud Firestore; dữ liệu tự động đồng bộ khi có kết nối lại. \\ \hline
-        Quyền riêng tư & Người dùng từ chối cấp quyền truy cập vị trí GPS chính xác. & Hiển thị thông báo giải thích thân thiện, tự động lấy tọa độ mặc định tại trung tâm TP.HCM để người dùng vẫn sử dụng được bản đồ. \\ \hline
-        Hiệu năng render & Rò rỉ bộ nhớ hoặc vẽ lại quá nhiều (Over-recomposition) trong danh sách cuộn dài. & Sử dụng \texttt{LazyColumn} với khóa định danh duy nhất (\texttt{key = \{ item.id \}}), ghi nhớ các hàm gọi lại bằng \texttt{remember}. \\ \hline
-        Xung đột dữ liệu & Nhiều thiết bị cùng sửa đổi hồ sơ một thú cưng tại một thời điểm. & Sử dụng cơ chế ghi theo đợt (\texttt{batch.commit()}) hoặc giao dịch (\texttt{runTransaction}) của Firestore để bảo đảm tính nhất quán ACID. \\ \hline
+        \textbf{STT} & \textbf{Giai đoạn} & \textbf{Thời gian} & \textbf{Công việc chính} & \textbf{Kết quả đạt được} \\ \hline
+        1 & Khảo sát và phân tích yêu cầu & 20/08/2025 -- 05/09/2025 & Khảo sát nhu cầu của người nuôi thú cưng; phân tích yêu cầu chức năng và phi chức năng; xây dựng sơ đồ Use Case và quy trình nghiệp vụ. & Hoàn thành tài liệu phân tích yêu cầu hệ thống; đề xuất kiến trúc MVVM kết hợp BaaS. \\ \hline
+        2 & Thiết kế kiến trúc và UI/UX & 06/09/2025 -- 20/09/2025 & Thiết kế giao diện mẫu trên Figma; thiết kế kiến trúc tổng thể, cấu trúc dữ liệu Firestore và luồng điều hướng bằng Compose Navigation. & Hoàn thành thiết kế Figma cho 26 màn hình; hoàn thiện tài liệu thiết kế kiến trúc và cơ sở dữ liệu. \\ \hline
+        3 & Xây dựng chức năng cốt lõi và AI & 21/09/2025 -- 10/10/2025 & Khởi tạo dự án Android bằng Kotlin, Jetpack Compose và Material 3; tích hợp Firebase Authentication; xây dựng chức năng quản lý thú cưng và quét ảnh bằng Gemini Flash-Lite. & Hoàn thành chức năng đăng nhập, đăng ký, quản lý thú cưng và nhận diện giống loài bằng AI từ ảnh chụp. \\ \hline
+        4 & Xây dựng lịch hẹn và hồ sơ y tế & 11/10/2025 -- 31/10/2025 & Phát triển chức năng quản lý lịch chăm sóc; thiết lập báo thức bằng AlarmManager và NotificationManager; xây dựng lịch sử tiêm chủng và ghi chú y tế. & Hoàn thành thông báo nhắc lịch, khôi phục lịch sau khi thiết bị khởi động lại và hiển thị lịch sử tiêm phòng. \\ \hline
+        5 & Xây dựng chức năng gợi ý và bản đồ thú y & 01/11/2025 -- 15/11/2025 & Xây dựng các quy tắc gợi ý chăm sóc; tích hợp OpenStreetMap (OSM), FusedLocationProviderClient và Overpass API để tìm cơ sở thú y gần đó. & Hiển thị gợi ý chăm sóc và bản đồ OpenStreetMap với các phòng khám thú y; hỗ trợ định vị và mở ứng dụng Google Maps để xem đường đi. \\ \hline
+        6 & Kiểm thử, tối ưu và hoàn thiện báo cáo & 16/11/2025 -- 30/11/2025 & Kiểm thử đơn vị và giao diện; kiểm tra cấu hình bảo mật Firebase App Check; tối ưu hiệu năng giao diện; hoàn thiện báo cáo. & Hoàn thành các nội dung kiểm thử theo kế hoạch, xử lý lỗi phát hiện trong quá trình kiểm thử và hoàn thiện báo cáo đúng thời hạn. \\ \hline
     \end{tabularx}
     \source{Nhóm tác giả tổng hợp}
 \end{table}
 
-\section{Kết quả dự kiến của giai đoạn triển khai}
+\section{Rủi ro}
+\label{sec:rui_ro}
+
+Dựa trên đặc điểm kỹ thuật và các dịch vụ được sử dụng, quá trình phát triển và vận hành PetCareApp có thể phát sinh một số rủi ro. Nhóm xác định các rủi ro chính và đề xuất hướng giảm thiểu cụ thể.
+
+Thứ nhất là \textbf{phụ thuộc vào dịch vụ bên thứ ba}: PetCareApp sử dụng Firebase, Gemini AI, Overpass API và dữ liệu bản đồ OpenStreetMap, nên các dịch vụ này có thể tạm thời gián đoạn, lỗi kết nối hoặc bị giới hạn hạn ngạch. Để giải quyết, ứng dụng tận dụng khả năng lưu trữ ngoại tuyến của Firestore khi phù hợp, xử lý lỗi tại tầng Repository, thông báo rõ ràng và cung cấp tùy chọn thử lại khi kết nối được khôi phục.
+
+Thứ hai là \textbf{thông báo nhắc lịch bị trì hoãn} do chế độ tiết kiệm pin của Android (Doze Mode và cơ chế tối ưu pin của nhà sản xuất). Giải pháp của nhóm là sử dụng \texttt{AlarmManager} để thiết lập báo thức phù hợp với yêu cầu chức năng và đăng ký \texttt{BootReminderReceiver} để khôi phục lịch nhắc sau khi thiết bị khởi động lại, kết hợp kiểm tra trên nhiều phiên bản Android hỗ trợ.
+
+Thứ ba là \textbf{người dùng từ chối cấp quyền} truy cập vị trí hoặc gửi thông báo, làm hạn chế một số chức năng như tìm cơ sở thú y gần nhất và nhận nhắc lịch. Khi đó, ứng dụng giải thích mục đích sử dụng trước khi yêu cầu quyền và cho phép người dùng nhập địa điểm thủ công thay thế cho vị trí hiện tại.
+
+Thứ tư là \textbf{kết quả AI hoặc gợi ý y tế chưa chính xác} đối với các vấn đề sức khỏe phức tạp. Ứng dụng nêu rõ kết quả AI và gợi ý chỉ mang tính chất tham khảo, không thay thế việc thăm khám của bác sĩ thú y và khuyến nghị liên hệ cơ sở thú y khi thú cưng có dấu hiệu bất thường.
+
+Thứ năm là \textbf{dữ liệu bản đồ chưa đầy đủ hoặc đã cũ} từ OpenStreetMap. Để khắc phục, ứng dụng cung cấp lựa chọn mở Google Maps giúp người dùng tham khảo thêm thông tin, đánh giá và chỉ đường đến cơ sở đã chọn. Các rủi ro và phương án xử lý được tổng hợp tại Bảng~\ref{tab:bang_rui_ro}.
+
+\begin{table}[H]
+    \caption{Tổng hợp rủi ro tiềm ẩn và hướng giảm thiểu}
+    \label{tab:bang_rui_ro}
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{|c|X|c|X|}
+        \hline
+        \textbf{STT} & \textbf{Rủi ro tiềm ẩn} & \textbf{Mức độ} & \textbf{Hướng giảm thiểu} \\ \hline
+        1 & Dịch vụ API gián đoạn hoặc vượt hạn ngạch sử dụng & Trung bình & Sử dụng dữ liệu Firestore đã lưu ngoại tuyến khi phù hợp; xử lý lỗi và hỗ trợ thử lại khi dịch vụ khả dụng. \\ \hline
+        2 & Báo thức bị trì hoãn do chế độ tiết kiệm pin & Cao & Sử dụng AlarmManager phù hợp với yêu cầu và khôi phục lịch nhắc sau khi thiết bị khởi động lại. \\ \hline
+        3 & Người dùng từ chối quyền vị trí hoặc quyền thông báo & Trung bình & Giải thích mục đích xin quyền; cho phép nhập địa điểm thủ công khi không có quyền vị trí. \\ \hline
+        4 & AI hoặc quy tắc nghiệp vụ đưa ra gợi ý sức khỏe chưa phù hợp & Trung bình & Nêu rõ giới hạn của kết quả; khuyến nghị người dùng tham khảo bác sĩ thú y. \\ \hline
+        5 & Dữ liệu cơ sở thú y trên bản đồ thiếu hoặc chưa cập nhật & Thấp & Cho phép mở Google Maps để xem thêm thông tin và đánh giá về cơ sở. \\ \hline
+    \end{tabularx}
+    \source{Nhóm tác giả tổng hợp}
+\end{table}
+
+\section{Kết quả dự kiến}
 \label{sec:ket_qua_du_kien}
 
-Giai đoạn triển khai hướng tới hoàn thiện một ứng dụng Native chạy hoàn chỉnh trên các thiết bị Android thực tế, đáp ứng đầy đủ 5 nhóm chức năng nghiệp vụ, đạt độ tin cậy cao, dữ liệu được đồng bộ hóa tức thời qua đám mây và giao diện phản ánh chính xác thiết kế trực quan ban đầu.
+Sau khi hoàn thành dự án, PetCareApp dự kiến cung cấp một ứng dụng hỗ trợ người nuôi quản lý thông tin và chăm sóc thú cưng, tập trung các thông tin cần thiết như hồ sơ thú cưng, lịch tiêm chủng, cân nặng, lịch khám và ghi chú sức khỏe. Ứng dụng hỗ trợ người dùng quản lý nhiều thú cưng trên cùng một tài khoản, tạo lịch chăm sóc và nhận thông báo nhắc nhở trên thiết bị, giúp người nuôi chủ động hơn trong quá trình chăm sóc định kỳ.
+
+Ngoài ra, ứng dụng tích hợp Gemini AI để hỗ trợ nhận diện một số đặc điểm của thú cưng từ hình ảnh và đưa ra gợi ý chăm sóc dựa trên thông tin được cung cấp, đồng thời cho phép tìm kiếm cơ sở thú y gần vị trí người dùng và mở Google Maps để xem đường đi. Các chức năng dự kiến được đối chiếu trong Bảng~\ref{tab:ket_qua_du_kien}.
+
+\begin{table}[H]
+    \caption{Bảng đối chiếu chức năng và kết quả dự kiến}
+    \label{tab:ket_qua_du_kien}
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{|c|X|X|}
+        \hline
+        \textbf{STT} & \textbf{Chức năng dự kiến} & \textbf{Kết quả dự kiến} \\ \hline
+        1 & Đăng ký, đăng nhập và xác thực bằng Google & Người dùng có thể tạo tài khoản và đăng nhập vào ứng dụng bằng các phương thức được hỗ trợ. \\ \hline
+        2 & Quản lý hồ sơ và nhiều thú cưng & Người dùng có thể tạo, xem, chỉnh sửa và quản lý hồ sơ của nhiều thú cưng. \\ \hline
+        3 & Nhận diện thú cưng qua hình ảnh bằng AI & Ứng dụng phân tích hình ảnh và hỗ trợ điền một số thông tin thú cưng từ kết quả nhận diện. \\ \hline
+        4 & Quản lý lịch hẹn và nhắc nhở & Người dùng có thể tạo lịch chăm sóc và nhận thông báo nhắc lịch trên thiết bị. \\ \hline
+        5 & Sổ tiêm chủng và nhật ký sức khỏe & Người dùng có thể theo dõi lịch tiêm, cân nặng, thông tin thuốc và ghi chú sức khỏe. \\ \hline
+        6 & Gợi ý công việc chăm sóc & Ứng dụng đưa ra gợi ý chăm sóc dựa trên thông tin thú cưng và các quy tắc nghiệp vụ. \\ \hline
+        7 & Tìm cơ sở thú y và dẫn đường & Người dùng có thể tìm cơ sở thú y lân cận và mở Google Maps để xem đường đi. \\ \hline
+        8 & Đặt lịch trực tuyến với phòng khám & Chức năng này chưa thuộc phạm vi dự kiến triển khai và có thể được xem xét trong các phiên bản sau. \\ \hline
+    \end{tabularx}
+    \source{Nhóm tác giả tổng hợp}
+\end{table}
