@@ -1,0 +1,68 @@
+% ================= TRANG GIỚI THIỆU DỰ ÁN =================
+\cleardoublepage
+\phantomsection
+\addcontentsline{toc}{chapter}{TỔNG QUAN DỰ ÁN PETCAREAPP}
+
+\begingroup
+\singlespacing
+\setlength{\parskip}{3pt}
+
+{\fontsize{15}{18}\bfseries Dự án: PetCareApp \par}
+\vspace{2pt}
+\hrule
+\vspace{6pt}
+
+{\fontsize{11}{14}\bfseries Mô tả \par}
+{\fontsize{10}{13}\selectfont
+PetCareApp là ứng dụng di động Android Native giúp người nuôi quản lý hồ sơ nhiều thú cưng, theo dõi sức khỏe, lập lịch nhắc nhở chăm sóc và tìm kiếm cơ sở thú y lân cận. Dự án được xây dựng bằng ngôn ngữ Kotlin với Jetpack Compose, áp dụng kiến trúc MVVM kết hợp Repository Pattern và nền tảng Google Firebase.\par}
+
+\vspace{6pt}
+\begin{center}
+    \includegraphics[height=3.2cm]{petcare_logo.jpg}
+\end{center}
+\vspace{4pt}
+
+{\fontsize{11}{14}\bfseries Tính năng chính \par}
+{\fontsize{10}{13}\selectfont
+- Quản lý thú cưng và AI: Thêm hồ sơ thủ công hoặc quét ảnh bằng AI Gemini để tự động gợi ý thông tin; đánh dấu yêu thích.\newline
+- Sổ sức khỏe điện tử: Lưu lịch sử tiêm chủng, theo dõi cân nặng, quản lý đơn thuốc và nhật ký khám bệnh.\newline
+- Lịch trình và nhắc nhở: Lập lịch chăm sóc theo hạng mục và đặt báo thức nhắc việc đúng giờ qua AlarmManager.\newline
+- Bản đồ và dẫn đường: Định vị GPS, tìm phòng khám thú y, spa, cửa hàng qua OpenStreetMap (Overpass API) và chỉ đường.\newline
+- Xác thực và cá nhân hóa: Đăng nhập Email/Google, chế độ Khách, giao diện Sáng/Tối và đồng bộ thời gian thực.\par}
+
+\vspace{5pt}
+{\fontsize{11}{14}\bfseries Công nghệ sử dụng \par}
+{\fontsize{10}{13}\selectfont
+\hspace*{0.4cm} Giao diện (Frontend): Kotlin, Jetpack Compose, Material Design 3, Navigation Compose, Coil \newline
+\hspace*{0.4cm} Dịch vụ đám mây (BaaS): Firebase Authentication, Cloud Firestore, App Check, Crashlytics, Gemini AI \newline
+\hspace*{0.4cm} Bản đồ và Định vị: OpenStreetMap (osmdroid), Overpass API, FusedLocationProviderClient \newline
+\hspace*{0.4cm} Lưu trữ cục bộ \& Hệ thống: Jetpack DataStore, AlarmManager, BroadcastReceiver \newline
+\hspace*{0.4cm} Công cụ xây dựng: Gradle (Kotlin DSL), Android SDK \par}
+
+\vspace{5pt}
+{\fontsize{11}{14}\bfseries Hướng dẫn cài đặt \par}
+{\fontsize{10}{13}\selectfont
+- Sao chép mã nguồn từ kho lưu trữ GitHub \newline
+- Cấu hình tệp \texttt{google-services.json} từ Firebase Console \newline
+- Đồng bộ Gradle và biên dịch ứng dụng trên Android Studio \newline
+- Chạy ứng dụng trên máy ảo hoặc thiết bị Android (Android 7.0 trở lên) \par}
+
+\vspace{5pt}
+{\fontsize{11}{14}\bfseries Hướng phát triển tương lai \par}
+{\fontsize{10}{13}\selectfont
+\textbf{Cộng đồng người nuôi thú cưng:} Xây dựng không gian đăng bài, chia sẻ kinh nghiệm chăm sóc và đánh giá cơ sở thú y. \newline
+\textbf{Mở rộng phương thức đăng nhập:} Bổ sung đăng nhập OTP qua số điện thoại, Facebook, Apple và xác thực Passkey. \newline
+\textbf{Phát triển phiên bản iOS:} Nghiên cứu Kotlin Multiplatform (KMP) để mở rộng ứng dụng sang thiết bị iPhone/iPad. \par}
+
+\vspace{6pt}
+\hrule
+\vspace{6pt}
+
+{\fontsize{10}{13}\bfseries
+PetCareApp là giải pháp thiết thực giúp số hóa toàn diện quy trình chăm sóc thú cưng cá nhân trên di động, đồng thời sẵn sàng mở rộng sang nền tảng cộng đồng và đa thiết bị.\par}
+
+\vspace{4pt}
+{\fontsize{11}{14}\bfseries Kho lưu trữ mã nguồn \par}
+{\fontsize{10}{13}\selectfont \url{https://github.com/xinbato/PetCareApp} \par}
+
+\endgroup
