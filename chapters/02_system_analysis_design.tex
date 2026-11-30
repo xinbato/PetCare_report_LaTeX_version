@@ -13,77 +13,34 @@ Hệ thống PetCareApp được định hướng trở thành giải pháp di �
 \subsection{Chi tiết các nhóm chức năng nghiệp vụ}
 \label{subsec:nhom_chuc_nang}
 
-Căn cứ vào bộ đặc tả chức năng và cấu trúc màn hình thực tế của ứng dụng, hệ thống được phân chia thành 5 phân hệ nghiệp vụ trọng tâm:
+Căn cứ vào bộ đặc tả chức năng và cấu trúc màn hình thực tế của ứng dụng, hệ thống được phân chia thành năm phân hệ nghiệp vụ trọng tâm, phối hợp chặt chẽ với nhau.
 
-\begin{enumerate}
-    \item \textbf{Phân hệ Xác thực và Quản lý Người dùng (Authentication \& Accounts):}
-    \begin{itemize}
-        \item \textbf{Màn hình giới thiệu (Onboarding):} Giới thiệu các tính năng chủ đạo của ứng dụng qua chuỗi slide trực quan, điều hướng người dùng tới bước đăng nhập hoặc đăng ký.
-        \item \textbf{Đăng ký tài khoản mới:} Cho phép người dùng tạo tài khoản bằng địa chỉ email và mật khẩu. Hệ thống kiểm tra tính hợp lệ của định dạng email, độ dài mật khẩu tối thiểu (6 ký tự) và xác nhận mật khẩu trùng khớp.
-        \item \textbf{Đăng nhập đa phương thức:} Hỗ trợ đăng nhập truyền thống bằng email/mật khẩu và đăng nhập nhanh bằng Google Sign-In thông qua cơ chế Credential Manager của AndroidX.
-        \item \textbf{Quy trình khôi phục mật khẩu:} Gồm 3 bước liên hoàn: Nhập email nhận mã xác nhận (\texttt{ForgotPasswordScreen}) $\rightarrow$ Nhập mã OTP 6 số kiểm tra tính hợp lệ (\texttt{OtpVerificationScreen}) $\rightarrow$ Thiết lập mật khẩu mới an toàn (\texttt{ResetPasswordScreen}).
-        \item \textbf{Quản lý đa tài khoản và hồ sơ:} Cho phép cập nhật thông tin cá nhân (họ tên, số điện thoại, ngày sinh, địa chỉ, ảnh đại diện) và hỗ trợ tính năng chuyển đổi nhanh giữa các tài khoản người dùng (\texttt{AccountUser}) trong cùng một thiết bị.
-    \end{itemize}
+Thứ nhất là \textbf{Phân hệ Xác thực và Quản lý Người dùng (Authentication \& Accounts)}. Hệ thống mở đầu bằng màn hình giới thiệu (Onboarding) trình bày các tính năng chủ đạo và điều hướng người dùng tới bước đăng nhập hoặc đăng ký. Người dùng có thể tạo tài khoản mới bằng email và mật khẩu (với quy tắc kiểm tra định dạng email, độ dài mật khẩu tối thiểu 6 ký tự và xác nhận trùng khớp), hoặc sử dụng tính năng đăng nhập nhanh bằng Google Sign-In qua AndroidX Credential Manager. Ngoài ra, quy trình khôi phục mật khẩu qua email giúp người dùng lấy lại quyền truy cập an toàn, đồng thời ứng dụng cũng hỗ trợ quản lý hồ sơ cá nhân và chuyển đổi nhanh giữa nhiều tài khoản người dùng (\texttt{AccountUser}) trên cùng một thiết bị.
 
-    \item \textbf{Phân hệ Quản lý Hồ sơ Thú cưng (Pet Profile Management):}
-    \begin{itemize}
-        \item \textbf{Thêm mới thú cưng thủ công:} Cung cấp biểu mẫu chi tiết cho phép nhập tên, loài (chó, mèo, thỏ,...), giống loài cụ thể, ngày sinh, giới tính (đực/cái), cân nặng ban đầu và chọn ảnh đại diện.
-        \item \textbf{Thêm mới qua Camera / Thư viện ảnh:} Tích hợp quyền truy cập camera và thư viện ảnh của thiết bị để chụp hình trực tiếp thẻ thông tin thú cưng hoặc nhận diện ảnh chân dung của thú cưng.
-        \item \textbf{Danh sách và Chuyển đổi thú cưng hoạt động:} Người dùng có thể nuôi nhiều thú cưng; ứng dụng hỗ trợ danh sách dạng thẻ ngang trực quan giúp chuyển đổi thú cưng đang hoạt động chỉ với một thao tác chạm. Mọi chỉ số ở màn hình chính và màn hình sức khỏe sẽ tự động cập nhật theo thú cưng được chọn.
-        \item \textbf{Chỉnh sửa và Quản lý hồ sơ:} Hỗ trợ cập nhật các thông số thể trạng mới nhất hoặc xóa hồ sơ khi không còn nhu cầu quản lý.
-    \end{itemize}
+Thứ hai là \textbf{Phân hệ Quản lý Hồ sơ Thú cưng (Pet Profile Management)}. Hệ thống cung cấp biểu mẫu cho phép thêm mới thú cưng thủ công với đầy đủ thông tin như tên, loài, giống, ngày sinh, giới tính, cân nặng ban đầu và ảnh đại diện. Ngoài ra, ứng dụng còn hỗ trợ thêm thú cưng thông minh thông qua camera và AI nhận diện. Người dùng nuôi nhiều vật nuôi có thể theo dõi danh sách dạng thẻ ngang trực quan, chuyển đổi thú cưng đang hoạt động chỉ với một thao tác chạm để cập nhật tức thời các chỉ số liên quan, cũng như chỉnh sửa hoặc xóa hồ sơ khi không còn nhu cầu.
 
-    \item \textbf{Phân hệ Sổ Sức khỏe Điện tử (Health Management):}
-    \begin{itemize}
-        \item \textbf{Sổ tiêm chủng (Vaccination):} Quản lý lịch sử tiêm phòng vắc-xin gồm tên loại vắc-xin (ví dụ: Dại, 7 bệnh cho chó, 4 bệnh cho mèo), ngày tiêm, ngày đến hạn mũi nhắc lại tiếp theo và trạng thái mũi tiêm (``Đã tiêm'' hoặc ``Nhắc lại''). Hỗ trợ biểu mẫu thêm mới mũi tiêm tiện lợi.
-        \item \textbf{Quản lý thuốc điều trị (Medication):} Ghi nhận đơn thuốc theo toa của bác sĩ thú y gồm tên thuốc, liều lượng dùng trong mỗi lần, khung giờ uống trong ngày (sáng/trưa/tối), tổng số lượng viên thuốc còn lại và trạng thái điều trị (``Đang dùng'' hoặc ``Đã hoàn thành'').
-        \item \textbf{Nhật ký bệnh án và biểu hiện lâm sàng (Medical Record Book):} Ghi chép chi tiết các đợt khám bệnh bất thường, triệu chứng bệnh lý, tâm trạng của thú cưng, kèm khả năng đính kèm hình ảnh kết quả xét nghiệm, đơn thuốc hoặc hóa đơn viện phí.
-        \item \textbf{Lịch sử biến động thể trạng (Weight \& Checkup History):} Lưu trữ chuỗi số liệu cân nặng theo từng mốc thời gian để vẽ đồ thị theo dõi đà tăng trưởng; đồng thời lưu trữ lịch sử các lần kiểm tra sức khỏe tổng quát định kỳ tại phòng khám thú y.
-    \end{itemize}
+Thứ ba là \textbf{Phân hệ Sổ Sức khỏe Điện tử (Health Management)}. Phân hệ này đóng vai trò lưu trữ toàn bộ dữ liệu y tế của từng thú cưng, bao gồm sổ tiêm chủng (quản lý tên vắc-xin, ngày tiêm, lịch nhắc lại và trạng thái ``Đã tiêm'' hoặc ``Nhắc lại''), quản lý đơn thuốc điều trị (theo dõi tên thuốc, liều lượng, khung giờ uống trong ngày và số lượng viên còn lại), nhật ký bệnh án lâm sàng (ghi chép triệu chứng, tâm trạng kèm hình ảnh xét nghiệm) và lịch sử biến động thể trạng (lưu chuỗi cân nặng và các đợt khám tổng quát định kỳ).
 
-    \item \textbf{Phân hệ Lịch trình và Nhắc nhở (Calendar \& Task Scheduling):}
-    \begin{itemize}
-        \item \textbf{Xem lịch thông minh theo ngày:} Giao diện chọn ngày dạng dải ngang trực quan kết hợp biểu đồ trạng thái hoàn thành công việc của từng ngày trong tuần.
-        \item \textbf{Phân loại sự kiện đa dạng:} Cho phép lên lịch các tác vụ chăm sóc thiết yếu: Khám bệnh, Tiêm phòng, Uống thuốc, Tắm rửa/Spa, Vệ sinh và Giờ ăn uống.
-        \item \textbf{Đánh dấu hoàn thành (Todo Check):} Người dùng có thể đánh dấu hoàn thành nhanh chóng ngay trên giao diện danh sách, hệ thống tự động gạch bỏ công việc và cập nhật tiến độ trong ngày.
-    \end{itemize}
+Thứ tư là \textbf{Phân hệ Lịch trình và Nhắc nhở (Calendar \& Task Scheduling)}. Giao diện lịch thông minh cho phép người dùng quản lý công việc theo từng ngày cụ thể, phân loại đa dạng các tác vụ chăm sóc thiết yếu như khám bệnh, tiêm phòng, uống thuốc, tắm rửa/spa, vệ sinh và giờ ăn uống. Hệ thống tự động gửi thông báo nhắc việc đúng giờ qua AlarmManager và cho phép đánh dấu hoàn thành nhanh chóng ngay trên danh sách để cập nhật tiến độ trong ngày.
 
-    \item \textbf{Phân hệ Bản đồ và Dịch vụ Thú y Lân cận (Location-Based Services):}
-    \begin{itemize}
-        \item \textbf{Tích hợp bản đồ số Google Maps:} Hiển thị trực quan bản đồ với con trỏ vị trí thực tế của người dùng và các điểm ghim (markers) cơ sở dịch vụ thú cưng xung quanh.
-        \item \textbf{Bộ lọc theo danh mục:} Hỗ trợ chuyển đổi nhanh giữa các nhóm địa điểm: Phòng khám Thú y, Spa làm đẹp và Cửa hàng phụ kiện/thức ăn thú cưng (Pet Shop).
-        \item \textbf{Thẻ thông tin chi tiết địa điểm:} Khi chọn một địa điểm, ứng dụng hiển thị khoảng cách tính theo km, thời gian di chuyển ước tính, số điện thoại liên hệ, điểm đánh giá của cộng đồng (rating sao) và trạng thái đóng/mở cửa.
-        \item \textbf{Lưu cơ sở yêu thích:} Cho phép đánh dấu ghim yêu thích các cơ sở tin cậy để truy xuất nhanh khi xảy ra sự cố sức khỏe khẩn cấp cho thú cưng.
-    \end{itemize}
-\end{enumerate}
+Thứ năm là \textbf{Phân hệ Bản đồ và Dịch vụ Thú y Lân cận (Location-Based Services)}. Ứng dụng tích hợp bản đồ mở OpenStreetMap (\texttt{osmdroid}) hiển thị vị trí GPS thực tế của người dùng cùng các cơ sở dịch vụ xung quanh được phân loại theo nhóm (Phòng khám Thú y, Spa làm đẹp, Cửa hàng thú cưng). Khi chọn một cơ sở, người dùng có thể xem chi tiết khoảng cách, địa chỉ, số điện thoại, đánh giá cộng đồng và kích hoạt tìm đường đi thực tế thông qua dịch vụ OSRM hoặc lưu vào danh sách địa điểm yêu thích.
 
 \section{Yêu cầu phi chức năng}
 \label{sec:yeu_cau_phi_chuc_nang}
 
-Nhằm đảm bảo sản phẩm đáp ứng đầy đủ các tiêu chuẩn kỹ thuật khi đưa vào vận hành thực tế, nhóm đề tài xác lập các chỉ tiêu phi chức năng cụ thể sau:
+Nhằm đảm bảo sản phẩm đáp ứng đầy đủ các tiêu chuẩn kỹ thuật khi đưa vào vận hành thực tế, nhóm đề tài xác lập các chỉ tiêu phi chức năng cụ thể trên năm khía cạnh.
 
 \subsection{Độ mượt mà và hiệu năng hiển thị (UI Performance)}
 Giao diện ứng dụng phải duy trì tốc độ dựng khung hình ổn định ở mức 60 khung hình/giây (FPS). Cơ chế vẽ lại (Recomposition) của Jetpack Compose được kiểm soát nghiêm ngặt bằng việc sử dụng các cấu trúc dữ liệu bất biến (Immutable data structures) và cờ trạng thái ổn định, loại bỏ hoàn toàn các lần render thừa thãi gây giật khung hình. Thời gian phản hồi từ khi người dùng nhấn nút chuyển trang đến khi màn hình xuất hiện không vượt quá 200ms.
 
 \subsection{Tính an toàn và bảo mật dữ liệu (Security)}
-\begin{itemize}
-    \item Xác thực tài khoản dựa trên token ký số an toàn JWT do Firebase cung cấp. Mật khẩu không bao giờ được lưu trữ dưới dạng bản rõ (plaintext).
-    \item Tích hợp cơ chế xác thực vân tay/khuôn mặt hoặc mã OTP khi thực hiện thao tác khôi phục tài khoản nhạy cảm.
-    \item Toàn bộ các kênh truyền mạng đều bắt buộc mã hóa qua giao thức HTTPS (TLS 1.3).
-    \item Cấu hình Firestore Security Rules ở cấp độ phân quyền người dùng: một tài khoản chỉ có thể truy xuất và chỉnh sửa các bản ghi thú cưng thuộc sở hữu của chính tài khoản đó (\texttt{request.auth.uid == resource.data.userId}).
-\end{itemize}
+Quá trình xác thực tài khoản dựa trên token ký số an toàn JWT do Firebase cung cấp và mật khẩu không bao giờ được lưu trữ dưới dạng bản rõ. Toàn bộ các kênh truyền mạng đều bắt buộc mã hóa qua giao thức HTTPS (TLS 1.3). Hệ thống quy tắc bảo mật Firestore Security Rules được cấu hình chặt chẽ ở cấp độ phân quyền người dùng, bảo đảm một tài khoản chỉ có thể truy xuất và chỉnh sửa các bản ghi thú cưng thuộc sở hữu của chính tài khoản đó (\texttt{request.auth.uid == resource.data.userId}).
 
 \subsection{Tính module hóa và tái sử dụng mã nguồn (Reusability)}
-Toàn bộ các thành phần giao diện dùng chung được thiết kế thành các Composable Component độc lập đặt tại gói \texttt{ui.components}, bao gồm:
-\begin{itemize}
-    \item \texttt{PetCareTextField}: Ô nhập văn bản chuẩn hóa, hỗ trợ hiển thị icon đầu/cuối, nhãn lỗi và định dạng mật khẩu.
-    \item \texttt{PetCareTabBar}: Thanh chuyển đổi phân đoạn giao diện có hoạt ảnh trượt mượt mà.
-    \item \texttt{PetCareTopAppBar}: Thanh điều hướng chuẩn Material 3 hỗ trợ nút quay lại và tiêu đề căn giữa.
-    \item \texttt{SocialLoginSection}: Khối nút liên kết đăng nhập một chạm qua Google.
-\end{itemize}
+Toàn bộ các thành phần giao diện dùng chung được thiết kế thành các Composable Component độc lập đặt tại gói \texttt{ui.components}. Trong đó, \texttt{PetCareTextField} đảm nhận ô nhập văn bản chuẩn hóa hỗ trợ hiển thị icon và nhãn lỗi; \texttt{PetCareTabBar} quản lý thanh chuyển đổi phân đoạn có hoạt ảnh mượt mà; \texttt{PetCareTopAppBar} chuẩn hóa thanh điều hướng Material 3; và \texttt{SocialLoginSection} đóng gói khối liên kết đăng nhập một chạm qua Google.
 
 \subsection{Tối ưu hóa dung lượng lưu trữ (Storage Efficiency)}
-Kích thước tệp cài đặt APK phát hành (Release APK) được tối ưu hóa dưới 30MB thông qua công cụ thu gọn mã R8/Proguard. Trước khi tải hình ảnh thú cưng lên Firebase Storage, ứng dụng thực hiện nén kích thước ảnh (độ phân giải tối đa 1024x1024 pixel, định dạng JPEG chất lượng 80\%) nhằm tiết kiệm tối đa dung lượng lưu trữ đám mây và giảm thời gian tải ảnh cho người dùng.
+Kích thước tệp cài đặt APK phát hành (Release APK) được tối ưu hóa dưới 30MB thông qua công cụ thu gọn mã R8/Proguard. Trước khi xử lý hình ảnh thú cưng, ứng dụng thực hiện nén kích thước ảnh nhằm tiết kiệm tối đa dung lượng bộ nhớ và giảm thời gian tải cho người dùng.
 
 \subsection{Tính tương thích thiết bị (Compatibility)}
 Ứng dụng hỗ trợ tối thiểu từ phiên bản Android 7.0 (Nougat, API Level 24) đến phiên bản Android mới nhất là Android 14 (Upside Down Cake, API Level 34), bao phủ hơn 95\% thiết bị Android đang lưu hành trên thị trường. Bố cục giao diện được thiết kế thích ứng (Responsive Layout) với nhiều tỷ lệ màn hình khác nhau từ 16:9 đến 20:9.
@@ -168,49 +125,16 @@ Dựa trên cấu trúc thực tế của lớp \texttt{PetRepository} và các 
     d = R \cdot c
 \end{equation}
 
-Trong đó:
-\begin{itemize}
-    \item $\varphi_1, \varphi_2$ là vĩ độ của điểm A và điểm B (đơn vị Radian).
-    \item $\lambda_1, \lambda_2$ là kinh độ của điểm A và điểm B (đơn vị Radian).
-    \item $\Delta \varphi = \varphi_2 - \varphi_1$ và $\Delta \lambda = \lambda_2 - \lambda_1$.
-    \item $R = 6.371\text{ km}$ là bán kính danh định trung bình của Trái Đất.
-    \item $d$ là khoảng cách mặt cầu thực tế giữa hai điểm (đơn vị km).
-\end{itemize}
-
-Sau khi tính toán, khoảng cách $d$ được ánh xạ thành chuỗi văn bản thân thiện (ví dụ: ``1.2 km'') và dùng làm tiêu chí sắp xếp tăng dần trong danh sách hiển thị của \texttt{MapViewModel}.
+Trong đó $\varphi_1, \varphi_2$ là vĩ độ và $\lambda_1, \lambda_2$ là kinh độ của hai điểm (theo đơn vị Radian); $\Delta \varphi = \varphi_2 - \varphi_1$, $\Delta \lambda = \lambda_2 - \lambda_1$; $R = 6.371\text{ km}$ là bán kính danh định trung bình của Trái Đất; và $d$ là khoảng cách mặt cầu thực tế giữa hai điểm (đơn vị km). Sau khi tính toán, khoảng cách $d$ được ánh xạ thành chuỗi văn bản thân thiện (ví dụ ``1.2 km'') và dùng làm tiêu chí sắp xếp tăng dần trong danh sách hiển thị của \texttt{MapViewModel}.
 
 \subsection{Thuật toán kiểm tra và chuẩn hóa dữ liệu đầu vào (Input Validation)}
-Lớp tiện ích \texttt{InputTypeUtils} sử dụng các biểu thức chính quy (Regular Expressions) để kiểm soát dữ liệu người dùng nhập vào biểu mẫu đăng ký và quản lý thú cưng:
-\begin{itemize}
-    \item \textbf{Kiểm tra Email:} Biểu thức \texttt{\textasciicircum[A-Za-z0-9.\_\%+-]+@[A-Za-z0-9.-]+\textbackslash.[A-Za-z]\{2,6\}\$} bảo đảm người dùng nhập đúng định dạng hòm thư điện tử chuẩn RFC 5322.
-    \item \textbf{Kiểm tra Mật khẩu:} Bắt buộc độ dài tối thiểu 6 ký tự để bảo đảm tiêu chuẩn an toàn của Firebase Auth.
-    \item \textbf{Kiểm tra Số điện thoại:} Kiểm tra tiền tố mạng di động Việt Nam và độ dài 10 chữ số.
-\end{itemize}
+Lớp tiện ích \texttt{InputTypeUtils} sử dụng các biểu thức chính quy (Regular Expressions) để kiểm soát dữ liệu người dùng nhập vào biểu mẫu đăng ký và quản lý thú cưng. Cụ thể, biểu thức \texttt{\textasciicircum[A-Za-z0-9.\_\%+-]+@[A-Za-z0-9.-]+\textbackslash.[A-Za-z]\{2,6\}\$} bảo đảm người dùng nhập đúng định dạng email chuẩn RFC 5322; trường mật khẩu yêu cầu độ dài tối thiểu 6 ký tự theo tiêu chuẩn của Firebase Auth; và trường số điện thoại kiểm tra tiền tố mạng di động Việt Nam cùng độ dài 10 chữ số.
 
 \section{Thiết kế luồng hoạt động (Workflow \& User Flow)}
 \label{sec:luong_hoat_dong}
 
 \subsection{Luồng xác thực và khởi tạo phiên làm việc}
-Khi người dùng mở ứng dụng:
-\begin{enumerate}
-    \item \texttt{MainActivity} khởi động và kích hoạt \texttt{AppNavHost}.
-    \item \texttt{PetRepository} thực hiện kiểm tra \texttt{auth.currentUser}:
-    \begin{itemize}
-        \item Nếu người dùng đã đăng nhập từ trước: Ứng dụng điều hướng ngay lập tức vào màn hình chính \texttt{AppScreen.Home.route}.
-        \item Nếu người dùng chưa đăng nhập: Điều hướng tới \texttt{AppScreen.Onboarding.route} hoặc \texttt{AppScreen.Login.route}.
-    \end{itemize}
-    \item Tại màn hình đăng nhập, người dùng có thể lựa chọn đăng nhập qua Email/Mật khẩu hoặc nhấn nút Google Sign-In. Khi xác thực Google thành công, hệ thống lấy ID Token gửi về Firebase để cấp chứng chỉ đăng nhập và đồng bộ thông tin hồ sơ người dùng.
-\end{enumerate}
+Khi người dùng mở ứng dụng, \texttt{MainActivity} khởi động và kích hoạt \texttt{AppNavHost}. Tại đây, \texttt{PetRepository} thực hiện kiểm tra \texttt{auth.currentUser}: nếu người dùng đã đăng nhập từ trước, ứng dụng điều hướng ngay lập tức vào màn hình chính (\texttt{AppScreen.Home.route}); ngược lại, ứng dụng điều hướng tới màn hình giới thiệu (\texttt{AppScreen.Onboarding.route}) hoặc màn hình đăng nhập (\texttt{AppScreen.Login.route}). Tại màn hình đăng nhập, người dùng có thể xác thực qua Email/Mật khẩu, đăng nhập nhanh bằng Google ID (lấy ID Token gửi về Firebase để đồng bộ hồ sơ) hoặc chọn chế độ dùng thử với tài khoản Khách.
 
 \subsection{Luồng quản lý sức khỏe và đồng bộ dữ liệu thời gian thực}
-\begin{enumerate}
-    \item Tại màn hình \texttt{HealthScreen}, người dùng chọn các danh mục con: Tiêm chủng, Thuốc, Bệnh án hoặc Cân nặng.
-    \item Khi người dùng thêm một mục mới (ví dụ: thêm mũi tiêm trong \texttt{AddNewVaccinationScreen}), Composable gọi phương thức \texttt{healthViewModel.addVaccination(item)}.
-    \item ViewModel gửi yêu cầu sang \texttt{PetRepository.addVaccination(item)}.
-    \item Tại Repository:
-    \begin{itemize}
-        \item Bản ghi mới được cập nhật vào danh sách cục bộ qua hàm \texttt{\_vaccinations.update \{ ... \}}. Trạng thái giao diện phản hồi tức thì mà không cần đợi phản hồi từ máy chủ (Optimistic Update).
-        \item Đồng thời, Repository kích hoạt tác vụ bất đồng bộ ghi tài liệu mới vào bộ sưu tập Firestore \texttt{vaccinations}.
-        \item Nếu có lỗi kết nối mạng xảy ra, Firestore SDK tự động lưu tác vụ vào hàng đợi ngoại tuyến và tự động đẩy lên máy chủ khi kết nối được tái lập.
-    \end{itemize}
-\end{enumerate}
+Tại màn hình \texttt{HealthScreen}, người dùng lựa chọn các danh mục con gồm Tiêm chủng, Thuốc, Bệnh án hoặc Cân nặng. Khi người dùng thêm một mục mới (chẳng hạn mũi tiêm trong \texttt{AddNewVaccinationScreen}), Composable gọi phương thức \texttt{healthViewModel.addVaccination(item)} để chuyển yêu cầu sang \texttt{PetRepository}. Tại Repository, bản ghi mới được cập nhật ngay vào danh sách cục bộ qua hàm \texttt{\_vaccinations.update \{ ... \}} giúp giao diện phản hồi tức thì theo cơ chế Optimistic Update, đồng thời kích hoạt tác vụ bất đồng bộ ghi tài liệu vào bộ sưu tập Firestore \texttt{vaccinations}. Trường hợp mất kết nối mạng, Firestore SDK tự động lưu tác vụ vào hàng đợi ngoại tuyến và đồng bộ lên máy chủ ngay khi có mạng trở lại.

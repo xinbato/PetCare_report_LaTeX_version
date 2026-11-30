@@ -2,31 +2,52 @@
 \chapter{CƠ SỞ LÝ THUYẾT}
 \label{chap:co_so_ly_thuyet}
 
-\section{Định dạng dữ liệu}
+Chương này trình bày các nền tảng lý thuyết và công nghệ được dùng để xây dựng PetCareApp, từ Android, giao diện, kiến trúc, dữ liệu và mạng đến Firebase, bản đồ, AI và thông báo.
+
+\section{Android Native, Kotlin và lập trình bất đồng bộ}
+\label{sec:android_kotlin_async}
+
+Android là hệ điều hành di động mã nguồn mở do Google phát triển, chiếm đa số thiết bị di động trên thế giới. Ứng dụng Android Native là ứng dụng được viết riêng cho nền tảng này và biên dịch thành mã chạy trực tiếp trên thiết bị. So với các giải pháp đa nền tảng, cách này truy cập được đầy đủ tài nguyên phần cứng và hệ thống như GPS, camera, thông báo, báo thức, đồng thời cho hiệu năng tốt hơn.
+
+Kotlin là ngôn ngữ lập trình mã nguồn mở do JetBrains phát triển và được Google khuyến nghị cho Android, tương thích hoàn toàn với Java. Ngôn ngữ này có các đặc điểm nổi bật gồm an toàn với giá trị null (null-safety) giúp tránh lỗi \texttt{NullPointerException}, \texttt{data class} mô tả dữ liệu ngắn gọn, hàm mở rộng (extension function) và hàm bậc cao.
+
+Để giao diện không bị đơ khi thực hiện tác vụ chậm như gọi mạng hay đọc cơ sở dữ liệu, Android dùng lập trình bất đồng bộ. Kotlin Coroutines là cơ chế luồng nhẹ, trong đó hàm \texttt{suspend} có thể tạm dừng mà không chặn luồng đang chạy, còn \texttt{Dispatcher} quyết định coroutine chạy trên luồng nào (luồng chính cho giao diện, luồng I/O cho mạng và đọc ghi). \texttt{Flow} biểu diễn một dãy giá trị thay đổi theo thời gian, và \texttt{StateFlow} là loại Flow luôn giữ giá trị trạng thái hiện tại để giao diện quan sát và tự cập nhật khi giá trị đổi \cite{android_coroutines, android_stateflow, kotlin_coroutines}.
+
+\section{Giao diện: Jetpack Compose, Material 3 và Navigation}
+\label{sec:giao_dien_compose}
+
+Jetpack Compose là bộ công cụ xây dựng giao diện theo mô hình khai báo (declarative UI) của Google. Thay vì mô tả bố cục bằng tệp XML rồi tìm và sửa từng phần tử khi dữ liệu đổi, lập trình viên viết các hàm gắn \texttt{@Composable} để mô tả giao diện phải trông như thế nào ứng với một trạng thái. Nguyên lý cốt lõi là giao diện là hàm của trạng thái.
+
+Khi trạng thái thay đổi, Compose tự tính toán lại và chỉ vẽ lại những thành phần bị ảnh hưởng (recomposition). Kỹ thuật state hoisting đẩy trạng thái lên thành phần cha và truyền xuống thành phần con, còn sự kiện đi theo chiều ngược lại, giúp luồng dữ liệu rõ ràng và dễ kiểm thử.
+
+Material Design 3 là hệ thiết kế của Google, quy định bảng màu, kiểu chữ, hình dạng và bộ thành phần giao diện chuẩn (nút, thẻ, thanh điều hướng...). Áp dụng một giao diện (theme) chung giúp các màn hình nhất quán và dễ đổi giao diện sáng/tối.
+
+Navigation Compose là thành phần điều hướng giữa các màn hình. Mỗi màn hình là một đích đến gắn với một tuyến (route); các đích đến được khai báo trong một đồ thị điều hướng và thư viện quản lý ngăn xếp quay lại (back stack) và truyền tham số giữa các màn hình. Thư viện Coil hỗ trợ tải và hiển thị ảnh bất đồng bộ, có bộ nhớ đệm để không tải lại nhiều lần \cite{jetpack_compose, compose_state, compose_navigation, material_design_3, coil_compose}.
+
+\section{Kiến trúc ứng dụng: MVVM, Repository và luồng dữ liệu một chiều}
+\label{sec:kien_truc_mvvm}
+
+Nguyên tắc quan trọng nhất của kiến trúc phần mềm là tách biệt mối quan tâm (separation of concerns): mỗi lớp chỉ chịu trách nhiệm một việc. Hướng dẫn kiến trúc của Google chia ứng dụng Android thành các lớp rõ ràng, tương ứng mô hình MVVM (Model -- View -- ViewModel) kết hợp Repository Pattern.
+
+Trong mô hình này, lớp giao diện (View) đảm nhận việc hiển thị dữ liệu lên màn hình và tiếp nhận thao tác từ người dùng. Lớp ViewModel chịu trách nhiệm giữ trạng thái giao diện và xử lý logic trình bày; vì ViewModel có vòng đời độc lập với từng lần vẽ lại màn hình, dữ liệu sẽ không bị mất khi xoay màn hình hoặc thay đổi cấu hình. Lớp dữ liệu (Model) kết hợp với Repository đóng vai trò là nơi duy nhất cung cấp và thay đổi một loại dữ liệu (Single Source of Truth), che giấu việc dữ liệu đến từ mạng, cơ sở dữ liệu hay bộ nhớ cục bộ.
+
+Luồng dữ liệu một chiều (Unidirectional Data Flow -- UDF) quy định trạng thái chỉ chảy theo một hướng từ ViewModel xuống giao diện, còn sự kiện của người dùng chảy ngược lên ViewModel. ViewModel xử lý sự kiện, gọi Repository, rồi phát trạng thái mới để giao diện hiển thị. Cách này giúp dữ liệu nhất quán, dễ truy vết lỗi, đồng thời giúp mã nguồn dễ kiểm thử, dễ bảo trì và dễ mở rộng tính năng mới \cite{android_architecture, android_viewmodel, clean_architecture}.
+
+\section{Định dạng dữ liệu: JSON và mô hình tài liệu Firestore}
 \label{sec:dinh_dang_du_lieu}
 
-Trong các hệ thống phân tán và ứng dụng di động hiện đại, việc lựa chọn chuẩn định dạng dữ liệu truyền tải quyết định trực tiếp đến dung lượng gói tin mạng, hiệu suất phân tích cú pháp (parsing) và thời lượng tiêu thụ pin của thiết bị.
+JSON (JavaScript Object Notation) là định dạng trao đổi dữ liệu dạng văn bản gọn nhẹ. JSON gồm hai cấu trúc cơ bản là đối tượng (tập các cặp khóa -- giá trị) và mảng (danh sách giá trị có thứ tự), đồng thời hỗ trợ các kiểu số, chuỗi, logic, mảng, đối tượng và null. So với XML, JSON không phải lặp thẻ mở/đóng nên thường ngắn hơn, dễ đọc và dễ phân tích cú pháp, vì vậy rất phổ biến khi trao đổi dữ liệu giữa ứng dụng di động và dịch vụ trên mạng. Ví dụ minh họa một đối tượng JSON của thú cưng:
 
-\subsection{Định dạng JSON trong lập trình Android}
-\label{subsec:dinh_dang_json}
-
-JSON (JavaScript Object Notation) là chuẩn trao đổi dữ liệu dạng văn bản gọn nhẹ, có cấu trúc phân cấp dựa trên hai thành phần cơ bản: tập hợp các cặp khóa -- giá trị (key-value) và danh sách các giá trị có thứ tự (mảng). So với định dạng XML truyền thống vốn chứa nhiều thẻ đóng mở trùng lặp làm gia tăng kích thước payload, JSON giúp giảm khoảng 30\% đến 40\% dung lượng truyền tải trên kênh mạng di động 3G/4G/5G.
-
-Trong hệ sinh thái Kotlin và Android, việc ánh xạ giữa chuỗi JSON và các đối tượng dữ liệu (Data Class) được thực thi hiệu quả thông qua cơ chế reflection hoặc sinh mã tại thời điểm biên dịch (compile-time code generation) bằng thư viện \texttt{kotlinx.serialization} hoặc Google Gson. Cấu trúc một bản tin dữ liệu thú cưng thể hiện rõ tính ngắn gọn, trực quan:
-
-\begin{lstlisting}[language=Java, caption={Ví dụ cấu trúc JSON ánh xạ đối tượng PetModel}, label={lst:json_example}]
+\begin{lstlisting}[language=Java, caption={Ví dụ minh họa đối tượng dữ liệu định dạng JSON}, label={lst:json_sample}]
 {
-  "id": "pet_001",
   "name": "Momo",
   "species": "Dog",
-  "breed": "Corgi",
-  "dob": "14/05/2023",
-  "weight": "12.4 kg",
-  "gender": "Male",
-  "isFavorite": true,
-  "statusText": "Healthy"
+  "weight": 12.4,
+  "vaccinated": true
 }
 \end{lstlisting}
+
+Bảng~\ref{tab:so_sanh_json_xml} trình bày sự so sánh các đặc tính kỹ thuật giữa định dạng JSON và XML trên môi trường di động.
 
 \begin{table}[H]
     \caption{So sánh đặc tính kỹ thuật giữa định dạng JSON và XML trên di động}
@@ -36,90 +57,70 @@ Trong hệ sinh thái Kotlin và Android, việc ánh xạ giữa chuỗi JSON v
     \begin{tabularx}{\textwidth}{|l|X|X|}
         \hline
         \textbf{Tiêu chí} & \textbf{JSON} & \textbf{XML} \\ \hline
-        Kích thước dữ liệu & Tối ưu, loại bỏ thẻ mở/đóng rườm rà. & Cồng kềnh do lặp lại tên thẻ. \\ \hline
-        Tốc độ phân tích & Phân tích nhanh, ít tốn CPU và RAM. & Chậm hơn do cây DOM phức tạp. \\ \hline
-        Khả năng đọc hiểu & Cực kỳ trực quan cho lập trình viên. & Trực quan nhưng rối mắt khi lồng nhau. \\ \hline
-        Hỗ trợ kiểu dữ liệu & Số, chuỗi, boolean, mảng, đối tượng, null. & Toàn bộ dữ liệu ban đầu là chuỗi. \\ \hline
-        Độ tương thích CSDL & Tương thích tự nhiên với NoSQL (Firestore). & Cần bước chuyển đổi trung gian. \\ \hline
+        Kích thước dữ liệu & Tối ưu, loại bỏ thẻ mở/đóng rườm rà & Cồng kềnh do lặp lại tên thẻ \\ \hline
+        Tốc độ phân tích & Phân tích nhanh, ít tốn CPU và RAM & Chậm hơn do cây DOM phức tạp \\ \hline
+        Khả năng đọc hiểu & Cực kỳ trực quan cho lập trình viên & Trực quan nhưng rối mắt khi lồng nhau \\ \hline
+        Hỗ trợ kiểu dữ liệu & Số, chuỗi, boolean, mảng, đối tượng, null & Toàn bộ dữ liệu ban đầu là chuỗi \\ \hline
+        Độ tương thích CSDL & Tương thích tự nhiên với NoSQL (Firestore) & Cần bước chuyển đổi trung gian \\ \hline
     \end{tabularx}
     \source{Nhóm tác giả tổng hợp}
 \end{table}
 
-\subsection{Mô hình tài liệu trong Google Cloud Firestore}
-\label{subsec:mo_hinh_firestore}
+Cloud Firestore là cơ sở dữ liệu NoSQL hướng tài liệu (document-oriented). Khác với cơ sở dữ liệu quan hệ dùng bảng và hàng, Firestore lưu dữ liệu trong các tài liệu (document); các tài liệu được nhóm vào tập hợp (collection), và một tài liệu có thể chứa tập hợp con (subcollection) để tạo cấu trúc phân cấp. Mỗi tài liệu gồm các trường có kiểu số, chuỗi, logic, thời gian, tọa độ địa lý hoặc map lồng nhau, về hình thức rất giống một đối tượng JSON. Firestore không ép lược đồ (schemaless) nên linh hoạt khi thay đổi cấu trúc dữ liệu, và thường không cần phép kết bảng (JOIN) khi truy vấn \cite{rfc_8259, json_org, firestore_data_model}.
 
-Cơ sở dữ liệu Google Cloud Firestore vận hành theo mô hình hướng tài liệu (Document-oriented NoSQL). Dữ liệu không lưu trữ dưới dạng các hàng và cột của bảng quan hệ (RDBMS) mà được tổ chức thành các tập hợp (\textit{Collections}) chứa các tài liệu (\textit{Documents}). Mỗi tài liệu chứa các trường dữ liệu mang kiểu nguyên thủy (chuỗi, số, cờ nhị phân), kiểu mốc thời gian (\texttt{Timestamp}), tọa độ địa lý (\texttt{GeoPoint}) hoặc các bản đồ lồng nhau (\texttt{Map}). Mô hình này cho phép PetCareApp lưu trữ hồ sơ tiêm chủng, đơn thuốc gắn liền với từng thú cưng mà không phải thực hiện các phép kết nối bảng (JOIN) phức tạp gây suy giảm hiệu năng truy vấn.
+\section{Giao thức mạng: HTTPS, REST và gRPC}
+\label{sec:giao_thuc_mang}
 
-\section{Giao thức mạng}
-\label{sec:giao_thuc}
+Giao thức truyền thông mạng là tập quy tắc về cú pháp và ngữ nghĩa quy định cách các máy đóng gói, gửi, nhận và kiểm tra dữ liệu theo mô hình TCP/IP. Ứng dụng di động giao tiếp với các dịch vụ đám mây chủ yếu qua các giao thức sau.
 
-\subsection{Khái niệm giao thức truyền thông}
-\label{subsec:khai_niem_giao_thuc}
+HTTP là giao thức theo mô hình yêu cầu -- phản hồi giữa máy khách và máy chủ. HTTPS là HTTP chạy trên lớp mã hóa TLS (TLS 1.3 theo RFC 8446), bảo vệ tính bí mật và toàn vẹn của dữ liệu trên đường truyền. REST (Representational State Transfer) là phong cách thiết kế API trên HTTP, trong đó mỗi tài nguyên có địa chỉ riêng, dùng các phương thức chuẩn (\texttt{GET} để đọc, \texttt{POST} để tạo, \texttt{PUT/PATCH} để cập nhật, \texttt{DELETE} để xóa) và mỗi yêu cầu không lưu trạng thái (stateless), tức mỗi yêu cầu mang đủ thông tin để máy chủ xử lý. Dữ liệu thường được trao đổi dưới dạng JSON.
 
-Giao thức truyền thông mạng (Network Protocol) là tập hợp các chuẩn mực, quy tắc cú pháp và ngữ nghĩa quy định cách thức đóng gói, gửi, nhận và xác thực dữ liệu giữa các tiến trình hoạt động trên các nút mạng khác nhau trong mô hình TCP/IP. Giao thức bảo đảm thông tin được chuyển phát chính xác, có kiểm soát lỗi và quản lý tắc nghẽn đường truyền.
+Kỹ thuật polling (máy khách liên tục hỏi máy chủ theo chu kỳ) tốn băng thông và pin. Ngược lại, gRPC chạy trên HTTP/2 cho phép một kết nối dài hạn truyền nhiều luồng đồng thời và truyền trực tuyến (streaming) hai chiều. Nhờ đó máy chủ có thể chủ động đẩy sự thay đổi dữ liệu về máy khách ngay khi xảy ra, và băng thông chỉ được dùng khi thực sự có thay đổi. Đây là nền tảng cho các bộ lắng nghe dữ liệu thời gian thực (real-time listener) của các cơ sở dữ liệu đám mây \cite{rfc_9110, rfc_8446, fielding_rest, grpc_intro, firestore_listen}.
 
-\subsection{Giao thức trong giao tiếp Frontend -- Backend}
-\label{subsec:giao_thuc_frontend_backend}
+\section{Nền tảng Firebase (Backend-as-a-Service)}
+\label{sec:nen_tang_firebase}
 
-Ứng dụng PetCareApp giao tiếp với các dịch vụ đám mây (Google Firebase, Google Maps API) thông qua giao thức truyền siêu văn bản an toàn HTTPS (HyperText Transfer Protocol Secure), vận hành trên cổng 443 với lớp bảo mật tầng giao vận TLS 1.3 (Transport Layer Security).
+Backend-as-a-Service (BaaS) là mô hình trong đó nhà cung cấp vận hành máy chủ, cơ sở dữ liệu và xác thực, còn nhóm phát triển chỉ tập trung xây dựng ứng dụng, không phải tự dựng và bảo trì hạ tầng. Firebase của Google là một nền tảng BaaS phổ biến với nhiều thành phần tích hợp chặt chẽ.
 
-Mọi thông điệp trao đổi giữa ứng dụng di động và máy chủ đều tuân thủ các nguyên lý thiết kế RESTful (Representational State Transfer):
-\begin{itemize}
-    \item \textbf{Tính không lưu trạng thái (Stateless):} Mỗi yêu cầu từ ứng dụng di động gửi lên máy chủ đều mang đầy đủ thông tin xác thực (Firebase ID Token trong tiêu đề \texttt{Authorization: Bearer <token>}), máy chủ không duy trì phiên làm việc trong bộ nhớ tạm.
-    \item \textbf{Sử dụng đúng các phương thức chuẩn HTTP:} \texttt{GET} để truy xuất dữ liệu danh sách thú cưng và phòng khám; \texttt{POST} để khởi tạo tài khoản, thêm mới lịch hẹn hoặc bệnh án; \texttt{PUT/PATCH} để cập nhật thông tin chỉnh sửa; và \texttt{DELETE} để xóa dữ liệu.
-\end{itemize}
+\textbf{Firebase Authentication} là dịch vụ xác thực người dùng, hỗ trợ đăng nhập bằng email/mật khẩu và nhà cung cấp danh tính như Google dựa trên chuẩn ủy quyền OAuth 2.0 (RFC 6749). Trên Android, Credential Manager cung cấp giao diện đăng nhập thống nhất. Sau khi đăng nhập, mỗi người dùng có một mã định danh duy nhất (UID) và một token JWT (RFC 7519) để chứng minh danh tính với các dịch vụ khác.
 
-\subsection{Giao thức hỗ trợ thời gian thực}
-\label{subsec:giao_thuc_thoi_gian_thuc}
+\textbf{Cloud Firestore} là cơ sở dữ liệu tài liệu trên đám mây, đồng bộ thời gian thực giữa các thiết bị. Trên thiết bị di động, SDK lưu đệm ngoại tuyến (offline persistence): khi mất mạng, ứng dụng vẫn đọc và ghi trên bản sao cục bộ, rồi tự đồng bộ lại khi có mạng.
 
-Đối với bài toán chăm sóc thú cưng có nhiều người trong gia đình cùng theo dõi, hoặc khi trạng thái lịch nhắc nhở thay đổi, kỹ thuật truy vấn định kỳ truyền thống (\textit{Polling} -- liên tục gửi request sau mỗi chu kỳ cố định) bộc lộ nhược điểm nghiêm trọng: làm tiêu tốn dung lượng 4G/5G vô ích và gây cạn kiệt pin thiết bị.
+\textbf{Firestore Security Rules} là tập quy tắc bảo mật viết theo cú pháp khai báo, được máy chủ Firebase đánh giá trước mỗi thao tác đọc hoặc ghi. Quy tắc thường dựa trên trạng thái đăng nhập và quyền sở hữu dữ liệu, nhằm bảo đảm mỗi người dùng chỉ truy cập được dữ liệu của chính mình. Vì yêu cầu được kiểm tra ở phía máy chủ, người dùng không thể lách bằng cách sửa mã ở phía ứng dụng.
 
-Để giải quyết vấn đề này, hệ thống ứng dụng giải pháp kết nối luồng hai chiều bền bỉ (Bidirectional Streaming) qua giao thức gRPC và HTTP/2 Multiplexing được tích hợp sẵn trong Firestore Android SDK:
-\begin{itemize}
-    \item Ứng dụng khách thiết lập một kết nối TCP dài hạn duy nhất với máy chủ Google Cloud.
-    \item Khi có bất kỳ thay đổi nào xảy ra trên tài liệu (ví dụ: một mũi tiêm được đánh dấu hoàn thành), máy chủ sẽ chủ động đẩy thông báo thay đổi (\textit{Snapshot Event}) về máy khách thông qua giao diện \texttt{EventListener}.
-    \item Băng thông chỉ tiêu thụ khi thực sự có sự biến động dữ liệu, giảm thiểu độ trễ xuống dưới 200ms.
-\end{itemize}
+Bên cạnh đó, \textbf{Firebase App Check} xác minh yêu cầu đến từ chính ứng dụng hợp lệ chạy trên thiết bị thật (thông qua Play Integrity), giảm rủi ro lạm dụng tài nguyên backend; còn \textbf{Firebase Crashlytics} thu thập và phân tích báo cáo lỗi khi ứng dụng sụp đổ để nhóm phát triển kịp thời khắc phục \cite{firebase_auth, credential_manager, firestore_offline, firestore_security, firebase_app_check, firebase_crashlytics, rfc_6749, rfc_7519}.
 
-\section{Kiến trúc hệ thống}
-\label{sec:kien_truc_he_thong}
+\section{Bản đồ, định vị và dữ liệu địa điểm}
+\label{sec:ban_do_dinh_vi}
 
-\subsection{Kiến trúc Backend-as-a-Service (Firebase)}
-\label{subsec:kien_truc_backend}
+Chức năng tìm kiếm địa điểm gần người dùng kết hợp bốn yếu tố cốt lõi: hiển thị bản đồ, chỉ đường, định vị kèm quyền truy cập và nguồn dữ liệu địa điểm.
 
-Hệ thống lựa chọn kiến trúc không máy chủ (Serverless BaaS) với nền tảng Google Firebase, giúp nhóm phát triển tập trung toàn lực vào trải nghiệm nghiệp vụ trên di động mà không phải vận hành cụm máy chủ ảo hoặc cấu hình cân bằng tải:
+Về hiển thị bản đồ, \textbf{osmdroid} là thư viện mã nguồn mở dùng để hiển thị bản đồ OpenStreetMap trên Android. Thư viện tải các ô bản đồ (map tile) từ máy chủ, lưu đệm cục bộ và hỗ trợ các lớp phủ (overlay) như đánh dấu (marker), đường vẽ (polyline) và vị trí người dùng. Khác với Google Maps SDK, osmdroid không cần khóa API thương mại và dùng dữ liệu bản đồ mở.
 
-\begin{enumerate}
-    \item \textbf{Firebase Authentication:} Quản lý vòng đời tài khoản người dùng, băm mật khẩu bằng thuật toán scrypt bảo mật cao, cấp mã nhận dạng duy nhất (\texttt{UID}) và mã thông báo JWT. Đồng thời tích hợp trực tiếp với giao thức OAuth 2.0 để hỗ trợ đăng nhập một chạm qua Google ID thông qua bộ thư viện \texttt{androidx.credentials.CredentialManager}.
-    \item \textbf{Cloud Firestore:} Cung cấp khả năng lưu trữ phân tán đa vùng (Multi-region replication), độ sẵn sàng đạt 99.999\%. Điểm mấu chốt của Firestore là cơ chế lưu trữ đệm ngoại tuyến (\textit{Offline Persistence}). Khi thiết bị mất sóng hoặc vào chế độ máy bay, toàn bộ thao tác đọc/ghi vẫn diễn ra bình thường trên cơ sở dữ liệu cục bộ SQLite nhúng; khi có mạng trở lại, SDK sẽ tự động hợp nhất và giải quyết xung đột với máy chủ đám mây.
-    \item \textbf{Cloud Firestore Security Rules:} Đảm bảo an ninh dữ liệu ở mức khai báo chính sách (Declarative Security). Mọi thao tác truy vấn đều được kiểm tra điều kiện quyền sở hữu trước khi thực thi, ngăn chặn triệt để hành vi trích xuất dữ liệu trái phép.
-\end{enumerate}
+Về tìm đường, \textbf{OSRM (Open Source Routing Machine)} là bộ máy tìm đường mã nguồn mở chạy trên dữ liệu OpenStreetMap. Dịch vụ cung cấp API HTTP trả về tuyến đường giữa hai điểm, gồm quãng đường, thời gian di chuyển và hình học tuyến ở dạng GeoJSON để vẽ lên bản đồ.
 
-\subsection{Kiến trúc ứng dụng di động (Modern Android Architecture)}
-\label{subsec:kien_truc_frontend_mobile}
+Về định vị và quyền truy cập, vị trí thiết bị được xác định bằng GPS, mạng di động và Wi-Fi. Fused Location Provider của Google Play Services tự kết hợp các nguồn này để có kết quả chính xác và tiết kiệm pin. Vì vị trí là dữ liệu nhạy cảm, ứng dụng phải khai báo quyền vị trí và xin người dùng cấp quyền tại thời điểm chạy (runtime permission), đồng thời xử lý được trường hợp người dùng từ chối.
 
-Mã nguồn ứng dụng được tổ chức theo chuẩn kiến trúc khuyến nghị bởi Google Android Architecture Guidelines, kết hợp mô hình MVVM (Model -- View -- ViewModel) và Repository Pattern:
+Về nguồn dữ liệu địa điểm từ OpenStreetMap, \textbf{OpenStreetMap (OSM)} là bản đồ mở do cộng đồng đóng góp, trong đó mỗi đối tượng được gắn các thẻ (tag) dạng khóa = giá trị (ví dụ thẻ chỉ phòng khám thú y hay cửa hàng thú cưng). \textbf{Overpass API} là dịch vụ cho phép truy vấn dữ liệu OSM theo thẻ và vùng địa lý (chẳng hạn trong bán kính quanh một điểm), còn \textbf{Nominatim} là dịch vụ mã hóa địa lý (geocoding) của OSM, chuyển địa chỉ hoặc tên địa điểm thành tọa độ. Các dịch vụ công cộng này có chính sách sử dụng để tránh quá tải, nên cần hạn chế tần suất gọi \cite{osmdroid, project_osrm, osrm_http, android_location, android_permissions, overpass_api, nominatim_search, nominatim_policy}.
 
-\begin{enumerate}
-    \item \textbf{Tầng Giao diện (UI Layer):}
-    \begin{itemize}
-        \item Được xây dựng 100\% bằng \textbf{Jetpack Compose} theo tư duy lập trình khai báo (Declarative UI). Thay vì khởi tạo các file bố cục XML cồng kềnh và sử dụng các hàm \texttt{findViewById()} dễ gây lỗi NullPointerException, giao diện được định nghĩa dưới dạng các hàm có gắn cờ chú thích \texttt{@Composable}.
-        \item Giao diện là hàm của trạng thái: $\text{UI} = f(\text{State})$. Bất cứ khi nào trạng thái thay đổi, Compose tự động tính toán lại và chỉ vẽ lại các thành phần bị ảnh hưởng (\textit{Recomposition}), tối ưu hóa hiệu năng render ở tần số 60 FPS.
-    \end{itemize}
+\section{Trí tuệ nhân tạo: Firebase AI Logic và Gemini}
+\label{sec:ai_firebase_gemini}
 
-    \item \textbf{Tầng Trình bày và Quản lý trạng thái (ViewModel Layer):}
-    \begin{itemize}
-        \item Lớp \texttt{ViewModel} (như \texttt{HomeViewModel}, \texttt{HealthViewModel}, \texttt{CalendarViewModel}, \texttt{MapViewModel}) nắm giữ trạng thái giao diện thông qua \texttt{StateFlow} và \texttt{MutableStateFlow}.
-        \item Vòng đời của ViewModel độc lập với vòng đời của Activity/Screen, giúp bảo toàn toàn bộ dữ liệu nhập liệu và danh sách đang tải khi thiết bị xoay ngang/dọc hoặc bị gián đoạn cuộc gọi.
-    \end{itemize}
+Gemini là họ mô hình ngôn ngữ lớn (Large Language Model -- LLM) đa phương thức của Google, có khả năng hiểu và sinh nội dung từ nhiều loại đầu vào như văn bản và hình ảnh. Mô hình nhận một lời nhắc (prompt) mô tả nhiệm vụ cùng dữ liệu đi kèm rồi trả về kết quả, chẳng hạn nhận biết loài và giống vật nuôi từ một bức ảnh.
 
-    \item \textbf{Tầng Dữ liệu và Kho lưu trữ (Data \& Repository Layer):}
-    \begin{itemize}
-        \item Lớp \texttt{PetRepository} đóng vai trò là điểm cung cấp dữ liệu duy nhất (Single Source of Truth) cho toàn bộ ứng dụng. Lớp này che giấu chi tiết cài đặt của tầng mạng Firebase, đóng gói các luồng xử lý dữ liệu và cung cấp các hàm nghiệp vụ rõ ràng cho ViewModel gọi tới.
-    \end{itemize}
+Firebase AI Logic là bộ SDK cho phép ứng dụng di động gọi trực tiếp các mô hình Gemini mà không cần tự dựng máy chủ trung gian. Dịch vụ kết hợp với Firebase App Check để bảo vệ khóa API khỏi bị lạm dụng.
 
-    \item \textbf{Luồng dữ liệu một chiều (Unidirectional Data Flow -- UDF):}
-    \begin{itemize}
-        \item Dữ liệu di chuyển theo một chiều duy nhất: Sự kiện tương tác của người dùng (nhấn nút, nhập văn bản) được đẩy từ Composable lên ViewModel $\rightarrow$ ViewModel cập nhật logic và đẩy trạng thái mới (UI State) xuống qua \texttt{StateFlow} $\rightarrow$ Composable quan sát và hiển thị kết quả. Luồng dữ liệu khép kín này giúp loại trừ hoàn toàn các trạng thái bất đồng bộ và giảm thiểu lỗi logic trong ứng dụng.
-    \end{itemize}
-\end{enumerate}
+Một kỹ thuật quan trọng khi tích hợp AI vào ứng dụng là đầu ra có cấu trúc (structured output): yêu cầu mô hình trả kết quả ở định dạng JSON theo đúng các trường quy định để ứng dụng phân tích được thành đối tượng một cách an toàn, thay vì phải xử lý văn bản tự do. Cần lưu ý các mô hình AI có thể đưa ra kết quả sai hoặc thiếu chính xác, vì vậy kết quả chỉ nên mang tính gợi ý và được người dùng kiểm tra trước khi sử dụng; đối với lĩnh vực sức khỏe thú cưng, kết quả không thay thế ý kiến của bác sĩ thú y \cite{firebase_ai_logic, gemini_api_android}.
+
+\section{Nhắc lịch, thông báo và lưu cài đặt cục bộ}
+\label{sec:nhac_lich_thong_bao}
+
+Nhắc lịch tiêm chủng, uống thuốc hay tái khám cần hoạt động đúng giờ kể cả khi ứng dụng đang đóng, vì vậy ứng dụng dựa vào các cơ chế sẵn có của hệ điều hành Android.
+
+\textbf{AlarmManager} là dịch vụ hệ thống cho phép đặt báo thức tại một thời điểm cụ thể, hoạt động độc lập với vòng đời ứng dụng. Chế độ tiết kiệm pin (Doze) của Android có thể trì hoãn báo thức, nên cần chọn loại báo thức phù hợp để cân bằng giữa tính đúng giờ và tiết kiệm pin.
+
+\textbf{BroadcastReceiver} là thành phần nhận các tín hiệu (broadcast) từ hệ thống, ví dụ khi báo thức đến giờ để hiển thị thông báo. Vì báo thức hệ thống bị xóa khi thiết bị khởi động lại, ứng dụng lắng nghe tín hiệu khởi động xong (\texttt{BOOT\_COMPLETED}) để đặt lại các báo thức.
+
+\textbf{Thông báo (Notification)} hiển thị thông tin cho người dùng ngoài giao diện ứng dụng. Từ Android 8, thông báo phải thuộc một kênh (Notification Channel) để người dùng tự tùy chỉnh; từ Android 13, ứng dụng phải xin quyền gửi thông báo (\texttt{POST\_NOTIFICATIONS}) lúc chạy.
+
+\textbf{DataStore} là thư viện Jetpack lưu dữ liệu nhỏ dưới dạng cặp khóa -- giá trị trên thiết bị, hoạt động bất đồng bộ qua Coroutines và Flow, thay thế SharedPreferences. Thư viện này thường được dùng để lưu các cài đặt cá nhân của người dùng \cite{android_alarms, android_notifications, android_channels, android_datastore}.

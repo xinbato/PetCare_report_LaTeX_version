@@ -5,23 +5,11 @@
 \section{Tổng kết các kết quả đạt được}
 \label{sec:tong_ket_ket_qua}
 
-Sau quá trình nghiên cứu lý thuyết, phân tích thiết kế và hiện thực hóa mã nguồn, đề tài \textbf{``\ProjectTitle''} đã hoàn thành toàn bộ khối lượng công việc và mục tiêu đề ra ban đầu:
+Sau quá trình nghiên cứu lý thuyết, phân tích thiết kế và hiện thực hóa mã nguồn, đề tài \textbf{``\ProjectTitle''} đã hoàn thành toàn bộ khối lượng công việc và mục tiêu đề ra ban đầu.
 
-\begin{enumerate}
-    \item \textbf{Về mặt sản phẩm và tính năng phần mềm:}
-    \begin{itemize}
-        \item Xây dựng thành công ứng dụng di động PetCareApp hoàn chỉnh trên hệ điều hành Android, hiện thực hóa trung thực bộ thiết kế gồm 41 màn hình và 161 liên kết tương tác từ bản mẫu Figma.
-        \item Đưa vào vận hành ổn định 5 phân hệ chức năng: Phân hệ xác thực đa phương thức; Phân hệ quản lý hồ sơ định danh thú cưng; Phân hệ sổ theo dõi sức khỏe điện tử (tiêm chủng, thuốc, bệnh án, cân nặng); Phân hệ quản lý lịch trình thông minh; và Phân hệ bản đồ định vị phòng khám thú y lân cận dựa trên GPS.
-        \item Đảm bảo khả năng đồng bộ dữ liệu thời gian thực và duy trì khả năng truy cập ngoại tuyến khi thiết bị mất sóng mạng thông qua nền tảng Google Firebase.
-    \end{itemize}
+Về mặt sản phẩm và tính năng phần mềm, nhóm đã xây dựng thành công ứng dụng di động PetCareApp hoàn chỉnh trên hệ điều hành Android, hiện thực hóa trung thực bộ thiết kế gồm 41 màn hình và 161 liên kết tương tác từ bản mẫu Figma. Ứng dụng đưa vào vận hành ổn định 5 phân hệ chức năng gồm phân hệ xác thực đa phương thức, phân hệ quản lý hồ sơ định danh thú cưng, phân hệ sổ theo dõi sức khỏe điện tử (tiêm chủng, thuốc, bệnh án, cân nặng), phân hệ quản lý lịch trình thông minh và phân hệ bản đồ định vị phòng khám thú y lân cận dựa trên GPS. Dữ liệu trong hệ thống được đồng bộ thời gian thực và vẫn duy trì khả năng truy cập ngoại tuyến khi thiết bị mất sóng mạng thông qua nền tảng Google Firebase.
 
-    \item \textbf{Về mặt kỹ thuật và năng lực công nghệ:}
-    \begin{itemize}
-        \item Làm chủ và ứng dụng thành thạo bộ công cụ xây dựng giao diện hiện đại nhất của Google là \textbf{Jetpack Compose} kết hợp hệ thống thiết kế \textbf{Material Design 3}, loại bỏ hoàn toàn các tệp giao diện XML truyền thống.
-        \item Tổ chức mã nguồn chặt chẽ theo chuẩn kiến trúc công nghiệp \textbf{MVVM (Model -- View -- ViewModel)} kết hợp \textbf{Repository Pattern}, ứng dụng triệt để luồng dữ liệu một chiều (Unidirectional Data Flow) với \textbf{Kotlin Coroutines} và \textbf{StateFlow}.
-        \item Tích hợp thành công các dịch vụ đám mây chuyên sâu: Firebase Authentication, Cloud Firestore NoSQL Database, Google Play Services Maps SDK (Maps Compose) và AndroidX Credential Manager.
-    \end{itemize}
-\end{enumerate}
+Về mặt kỹ thuật và năng lực công nghệ, nhóm đã làm chủ và ứng dụng thành thạo bộ công cụ xây dựng giao diện hiện đại của Google là \textbf{Jetpack Compose} kết hợp hệ thống thiết kế \textbf{Material Design 3}, loại bỏ hoàn toàn các tệp giao diện XML truyền thống. Mã nguồn được tổ chức chặt chẽ theo chuẩn kiến trúc công nghiệp \textbf{MVVM (Model -- View -- ViewModel)} kết hợp \textbf{Repository Pattern}, ứng dụng triệt để luồng dữ liệu một chiều (Unidirectional Data Flow) với \textbf{Kotlin Coroutines} và \textbf{StateFlow}. Bên cạnh đó, dự án tích hợp thành công các dịch vụ chuyên sâu như Firebase Authentication, Cloud Firestore NoSQL Database, hệ thống bản đồ mở OpenStreetMap (osmdroid, OSRM) và bộ công cụ AI Gemini thông qua Firebase AI Logic.
 
 \section{Kết luận}
 \label{sec:ket_luan}
@@ -33,26 +21,17 @@ Sản phẩm phần mềm PetCareApp ra đời xuất phát từ chính nhu cầ
 \section{Những điểm còn hạn chế của đề tài}
 \label{sec:han_che}
 
-Dù đã đạt được nhiều kết quả tích cực, do giới hạn về mặt thời gian và kinh phí thực hiện, đề tài vẫn còn tồn tại một số điểm hạn chế kỹ thuật:
-\begin{itemize}
-    \item \textbf{Giới hạn nền tảng hệ điều hành:} Ứng dụng hiện tại mới chỉ được phát triển chuyên biệt cho nền tảng Android Native bằng Kotlin, chưa có phiên bản chạy trên hệ điều hành iOS để tiếp cận tệp người dùng sử dụng iPhone/iPad.
-    \item \textbf{Chưa tích hợp cổng thanh toán trực tuyến:} Ứng dụng chưa hỗ trợ thanh toán điện tử (như VNPay, MoMo, ZaloPay) để người dùng có thể đặt lịch hẹn có phí trước tại các phòng khám hoặc mua sắm trực tuyến các sản phẩm chăm sóc thú cưng.
-    \item \textbf{Nguồn dữ liệu địa điểm bản đồ:} Danh sách cơ sở thú y và spa trên bản đồ hiện đang sử dụng cơ sở dữ liệu nội bộ được thu thập chọn lọc, chưa thể tự động quét và cập nhật liên tục thông qua API Google Places thương mại do rào cản chi phí duy trì dịch vụ API của Google.
-    \item \textbf{Cơ chế thông báo đẩy trên thiết bị (Push Notifications):} Hệ thống hiện đang dựa trên thông báo nội bộ ứng dụng, chưa tích hợp Firebase Cloud Messaging (FCM) ở mức dịch vụ hệ thống chạy ngầm để gửi thông báo nhắc lịch khi ứng dụng bị tắt hoàn toàn khỏi thanh tác vụ.
-\end{itemize}
+Dù đã đạt được nhiều kết quả tích cực, do giới hạn về mặt thời gian và kinh phí thực hiện, đề tài vẫn còn tồn tại một số điểm hạn chế kỹ thuật cần khắc phục. Trước hết, ứng dụng hiện tại mới chỉ được phát triển chuyên biệt cho nền tảng Android Native bằng Kotlin, chưa có phiên bản chạy trên hệ điều hành iOS để tiếp cận tệp người dùng sử dụng iPhone và iPad. Tiếp theo, ứng dụng chưa hỗ trợ tích hợp các cổng thanh toán trực tuyến (như VNPay, MoMo, ZaloPay) để người dùng có thể đặt lịch hẹn có phí trước tại các phòng khám hoặc mua sắm trực tuyến các sản phẩm chăm sóc thú cưng.
+
+Ngoài ra, việc lưu trữ ảnh đại diện trong bộ nhớ RAM khi tải lên vẫn chỉ mang tính giải pháp tạm thời; cùng với đó, các thiết bị có dung lượng RAM thấp đôi khi có thể gặp tình trạng gián đoạn ứng dụng (Crash) khi xử lý đa tác vụ cùng lúc với bản đồ và hình ảnh.
 
 \section{Hướng phát triển trong tương lai}
 \label{sec:huong_phat_trien}
 
-Nhằm nâng cao giá trị ứng dụng và hướng tới việc thương mại hóa sản phẩm, nhóm đề tài định hướng tiếp tục hoàn thiện và phát triển hệ thống với các nội dung trọng tâm sau:
+Nhằm nâng cao giá trị ứng dụng và hướng tới việc thương mại hóa sản phẩm, nhóm đề tài định hướng tiếp tục hoàn thiện và phát triển hệ thống với nhiều mục tiêu cụ thể.
 
-\begin{enumerate}
-    \item \textbf{Mở rộng sang giải pháp đa nền tảng (Cross-Platform):} Nghiên cứu áp dụng công nghệ \textbf{Compose Multiplatform} hoặc \textbf{Kotlin Multiplatform (KMP)} để chia sẻ toàn bộ tầng Logic, ViewModel và Repository sang hệ điều hành iOS, giúp tiết kiệm thời gian phát triển mà vẫn bảo tồn hiệu năng nguyên bản của ứng dụng.
-    \item \textbf{Tích hợp Trí tuệ nhân tạo (AI Assistant \& Computer Vision):}
-    \begin{itemize}
-        \item Ứng dụng mô hình học sâu (Deep Learning / TensorFlow Lite) để nhận diện hình ảnh các bệnh lý ngoài da thường gặp ở chó mèo (như nấm da, ghẻ Demodex, viêm da dị ứng), đưa ra khuyến cáo sơ cứu ban đầu trước khi đến phòng khám.
-        \item Xây dựng trợ lý ảo thông minh (AI Chatbot) hỗ trợ giải đáp nhanh các thắc mắc về chế độ dinh dưỡng và cách chăm sóc vật nuôi sơ sinh 24/7.
-    \end{itemize}
-    \item \textbf{Phát triển tính năng Mạng xã hội cộng đồng (Pet Social Network):} Xây dựng không gian để những người nuôi thú cưng kết nối, đăng tải hình ảnh nhật ký đáng yêu của vật nuôi, chia sẻ kinh nghiệm nuôi dưỡng và hỗ trợ tìm kiếm thú cưng bị thất lạc hoặc nhận nuôi thú cưng vô gia cư.
-    \item \textbf{Liên kết đối tác phòng khám và Cổng thanh toán:} Hợp tác với các chuỗi bệnh viện thú y lớn để đồng bộ hồ sơ bệnh án điện tử hai chiều giữa ứng dụng của chủ nuôi và hệ thống quản trị của bác sĩ; tích hợp cổng thanh toán trực tuyến để đặt lịch khám dịch vụ chuyên nghiệp.
-\end{enumerate}
+Thứ nhất, nhóm dự kiến mở rộng sang giải pháp đa nền tảng (Cross-Platform) bằng cách nghiên cứu áp dụng công nghệ \textbf{Compose Multiplatform} hoặc \textbf{Kotlin Multiplatform (KMP)} để chia sẻ toàn bộ tầng Logic, ViewModel và Repository sang hệ điều hành iOS, giúp tiết kiệm thời gian phát triển mà vẫn bảo tồn hiệu năng nguyên bản.
+
+Thứ hai, nhóm sẽ mở rộng khả năng của Trí tuệ nhân tạo (AI Assistant \& Computer Vision) thông qua việc nâng cấp tính năng nhận diện hình ảnh các bệnh lý ngoài da thường gặp ở chó mèo (như nấm da, ghẻ Demodex, viêm da dị ứng) nhằm đưa ra khuyến cáo sơ cứu ban đầu trước khi đến phòng khám, đồng thời hoàn thiện trợ lý ảo tư vấn chế độ dinh dưỡng theo từng giai đoạn phát triển của vật nuôi.
+
+Thứ ba, ứng dụng sẽ phát triển tính năng Mạng xã hội cộng đồng (Pet Social Network) tạo không gian để những người nuôi thú cưng kết nối, đăng tải hình ảnh nhật ký đáng yêu của vật nuôi, chia sẻ kinh nghiệm nuôi dưỡng và hỗ trợ tìm kiếm thú cưng bị thất lạc. Cuối cùng, nhóm hướng tới việc hợp tác liên kết đối tác với các chuỗi bệnh viện thú y lớn để đồng bộ hồ sơ bệnh án điện tử hai chiều giữa ứng dụng của chủ nuôi và hệ thống quản trị của bác sĩ, kết hợp tích hợp cổng thanh toán trực tuyến cho quy trình đặt lịch chuyên nghiệp.

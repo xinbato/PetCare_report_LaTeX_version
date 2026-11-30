@@ -5,15 +5,12 @@
 \section{Kết quả và đánh giá về chức năng}
 \label{sec:danh_gia_chuc_nang}
 
-Qua quá trình thử nghiệm nghiêm ngặt trên cả môi trường máy ảo Android Emulator và thiết bị Android vật lý thực tế, các phân hệ chức năng nền tảng của ứng dụng đều vận hành ổn định và đạt kết quả đề ra:
+Qua quá trình thử nghiệm nghiêm ngặt trên cả môi trường máy ảo Android Emulator và thiết bị Android vật lý thực tế, các phân hệ chức năng nền tảng của ứng dụng đều vận hành ổn định và đạt kết quả đề ra.
 
 \subsection{Phân hệ xác thực và đăng nhập}
 \label{subsec:kq_xac_thuc}
-\begin{itemize}
-    \item Đăng nhập bằng tài khoản Email/Mật khẩu diễn ra chuẩn xác; thời gian xác thực trung bình với máy chủ Firebase Authentication dao động từ 1.0 đến 1.4 giây tùy điều kiện mạng.
-    \item Tính năng đăng nhập một chạm với Google hoạt động mượt mà, tự động lấy tên hiển thị và ảnh đại diện để điền sẵn vào hồ sơ người dùng mới.
-    \item Luồng khôi phục mật khẩu thông qua gmail, giúp đặt lại mật khẩu một cách nhanh chóng.
-\end{itemize}
+
+Quá trình đăng nhập bằng tài khoản Email/Mật khẩu diễn ra chuẩn xác, với thời gian xác thực trung bình với máy chủ Firebase Authentication dao động từ 1.0 đến 1.4 giây tùy điều kiện mạng. Bên cạnh đó, tính năng đăng nhập một chạm với Google hoạt động mượt mà, tự động lấy tên hiển thị và ảnh đại diện để điền sẵn vào hồ sơ người dùng mới. Ngoài ra, luồng khôi phục mật khẩu thông qua Gmail cũng giúp người dùng đặt lại mật khẩu một cách nhanh chóng (Hình~\ref{fig:nhom_chuc_nang_xac_thuc}).
 
 \begin{figure}[H]
     \centering
@@ -25,11 +22,8 @@ Qua quá trình thử nghiệm nghiêm ngặt trên cả môi trường máy ả
 
 \subsection{Phân hệ trang chủ}
 \label{subsec:kq_trang_chu}
-\begin{itemize}
-    \item Tại màn hình chính tổng hợp trực quan danh sách thú cưng và thông tin tóm tắt: Tên, giống loài, tuổi, cân nặng.
-    \item Dịch vụ và tiện ích hiển thị dưới dạng các mục riêng lẻ: Đặt lịch khám, nhật ký sức khỏe, nhắc nhở ăn uống, mẹo chăm sóc.
-    \item Danh sách lịch trình được hiển thị dưới dạng thẻ ngắn gọn cho phép người dùng tick chọn hoàn thành ngay khi làm xong.
-\end{itemize}
+
+Tại màn hình chính, ứng dụng tổng hợp trực quan danh sách thú cưng cùng các thông tin tóm tắt gồm tên, giống loài, tuổi và cân nặng. Các dịch vụ và tiện ích được hiển thị dưới dạng các mục riêng lẻ là đặt lịch khám, nhật ký sức khỏe, nhắc nhở ăn uống và mẹo chăm sóc. Danh sách lịch trình hiển thị dưới dạng thẻ ngắn gọn cho phép người dùng tick chọn hoàn thành ngay khi thực hiện xong (Hình~\ref{fig:nhom_chuc_nang_trang_chu}).
 
 \begin{figure}[H]
     \centering
@@ -41,11 +35,8 @@ Qua quá trình thử nghiệm nghiêm ngặt trên cả môi trường máy ả
 
 \subsection{Phân hệ sức khỏe}
 \label{subsec:kq_suc_khoe}
-\begin{itemize}
-    \item Hiển thị danh sách thú cưng và tình trạng sức khỏe kèm cân nặng của riêng từng thú cưng.
-    \item Chi tiết sức khỏe hiển thị các thông tin sức khỏe cơ bản của thú cưng: Cân nặng, nhiệt độ, hoạt động, ăn uống, tiêm phòng, thuốc và xem sổ bệnh.
-    \item Lịch sức khỏe hiển thị các thông tin như: Tiêm phòng, cân nặng, khám định kỳ.
-\end{itemize}
+
+Phân hệ này hiển thị danh sách thú cưng cùng tình trạng sức khỏe kèm cân nặng của riêng từng bé. Màn hình chi tiết sức khỏe cung cấp đầy đủ các thông số cơ bản như cân nặng, nhiệt độ, hoạt động, ăn uống, tiêm phòng, thuốc và quyền truy cập xem sổ bệnh. Tương ứng với đó, phần lịch sử sức khỏe tổng hợp thông tin chi tiết về quá trình tiêm phòng, biến động cân nặng và lịch khám định kỳ (Hình~\ref{fig:nhom_chuc_nang_suc_khoe}).
 
 \begin{figure}[H]
     \centering
@@ -57,10 +48,8 @@ Qua quá trình thử nghiệm nghiêm ngặt trên cả môi trường máy ả
 
 \subsection{Phân hệ lịch}
 \label{subsec:kq_lich}
-\begin{itemize}
-    \item Lịch chăm sóc hiển thị các công việc sắp tới dưới dạng thẻ giúp người dùng dễ dàng quan sát.
-    \item Thêm và chỉnh sửa lịch một cách dễ dàng và phân biệt với từng thú cưng.
-\end{itemize}
+
+Lịch chăm sóc hiển thị các công việc sắp tới dưới dạng thẻ giúp người dùng dễ dàng quan sát và nắm bắt tiến độ. Hệ thống hỗ trợ thao tác thêm mới và chỉnh sửa lịch một cách thuận tiện, đồng thời phân biệt rành mạch theo từng thú cưng cụ thể (Hình~\ref{fig:nhom_chuc_nang_lich}).
 
 \begin{figure}[H]
     \centering
@@ -72,11 +61,8 @@ Qua quá trình thử nghiệm nghiêm ngặt trên cả môi trường máy ả
 
 \subsection{Phân hệ bản đồ}
 \label{subsec:kq_ban_do}
-\begin{itemize}
-    \item Bản đồ hiển thị một cách trực quan hai chế độ: xem gợi ý và xem trên bản đồ.
-    \item Chế độ xem gợi ý hiển thị các cơ sở thú y quanh người dùng theo GPS với các mốc 3km, 5km và 10km.
-    \item Chế độ xem trên bản đồ sử dụng hệ thống bản đồ của OpenStreetMap, hiển thị vị trí GPS của người dùng và các cơ sở thú y trên bản đồ, có thể hiển thị đường đi từ vị trí người dùng tới vị trí cơ sở thú y theo đường xe chạy.
-\end{itemize}
+
+Bản đồ hiển thị một cách trực quan hai chế độ là xem gợi ý và xem trên bản đồ. Ở chế độ xem gợi ý, hệ thống liệt kê các cơ sở thú y quanh người dùng theo tọa độ GPS tương ứng với các mốc bán kính 3km, 5km và 10km. Ở chế độ xem trực tiếp trên bản đồ, ứng dụng sử dụng hệ thống bản đồ của OpenStreetMap để hiển thị vị trí GPS của người dùng cùng các cơ sở thú y xung quanh, đồng thời hỗ trợ vẽ đường đi từ vị trí hiện tại tới cơ sở thú y theo lộ trình xe chạy (Hình~\ref{fig:nhom_chuc_nang_ban_do}).
 
 \begin{figure}[H]
     \centering
@@ -88,9 +74,8 @@ Qua quá trình thử nghiệm nghiêm ngặt trên cả môi trường máy ả
 
 \subsection{Phân hệ Profile}
 \label{subsec:kq_profile}
-\begin{itemize}
-    \item Hiển thị các thông tin người dùng, thông báo, cài đặt, trợ giúp và thú cưng của tôi.
-\end{itemize}
+
+Màn hình cá nhân hiển thị đầy đủ các thông tin người dùng, mục thông báo, phần cài đặt hệ thống, mục trợ giúp và danh sách thú cưng của tôi (Hình~\ref{fig:nhom_chuc_nang_profile}).
 
 \begin{figure}[H]
     \centering
@@ -149,12 +134,7 @@ Bảng~\ref{tab:danh_gia_chuc_nang} tổng hợp mức độ hoàn thiện thự
 \section{Đánh giá phi chức năng}
 \label{sec:danh_gia_phi_chuc_nang}
 
-Dựa vào quá trình kiểm tra thực tế, kết quả đạt được như sau:
-\begin{itemize}
-    \item \textbf{Hiệu năng:} Thời gian phản hồi duy trì ở mức dưới 5 giây trong điều kiện tốt.
-    \item \textbf{Tính ổn định:} Lỗi văng ứng dụng (Crash) có xảy ra tại các thiết bị có dung lượng RAM thấp; đối với các thiết bị có dung lượng RAM ổn định hoàn toàn không xảy ra lỗi.
-    \item \textbf{Bảo mật:} Thông tin cá nhân được bảo vệ ổn định và lưu trữ tại Cloud Firestore kèm hệ thống quy tắc bảo mật (Security Rules) chặt chẽ.
-\end{itemize}
+Dựa vào quá trình kiểm tra thực tế trên nhiều dòng thiết bị khác nhau, kết quả đánh giá phi chức năng cho thấy ứng dụng đạt hiệu năng phản hồi dưới 5 giây trong điều kiện mạng tốt. Về tính ổn định, lỗi văng ứng dụng (Crash) có xảy ra tại các thiết bị sở hữu dung lượng RAM thấp; ngược lại, đối với các thiết bị có mức RAM ổn định thì ứng dụng hoàn toàn không gặp sự cố. Về bảo mật, thông tin cá nhân người dùng được bảo vệ an toàn và lưu trữ tại Cloud Firestore kèm hệ thống quy tắc bảo mật (Security Rules) chặt chẽ.
 
 \section{Trải nghiệm người dùng và chuẩn thiết kế}
 \label{sec:trai_nghiem_nguoi_dung}
@@ -178,25 +158,13 @@ Bản thiết kế ban đầu của dự án PetCareApp được nhóm xây dự
 \end{figure}
 
 \subsection{Hiện thực hóa và cải tiến trên sản phẩm hiện tại}
-Khi tiến hành lập trình giao diện thực tế bằng \textbf{Jetpack Compose}, nhóm đã thực hiện nhiều tinh chỉnh quan trọng nhằm giải quyết các bài toán vận hành trên thiết bị di động thật (Hình~\ref{fig:san_pham_hien_tai}):
+Khi tiến hành lập trình giao diện thực tế bằng \textbf{Jetpack Compose}, nhóm đã thực hiện nhiều tinh chỉnh quan trọng nhằm giải quyết các bài toán vận hành trên thiết bị di động thật (Hình~\ref{fig:san_pham_hien_tai}).
 
-\begin{itemize}
-    \item \textbf{Tối ưu hóa bố cục màn hình (Layout Optimization):}
-    Bản vẽ thiết kế ban đầu có một số khoảng trắng và thẻ thông tin phân bổ chưa tối ưu cho các kích thước màn hình tỷ lệ dài (19.5:9 hoặc 20:9). Trên sản phẩm hoàn thiện, nhóm đã tái cấu trúc lại các thẻ thông tin (Card Component) và thanh phân đoạn (\texttt{PetCareTabBar}), tăng mật độ hiển thị hữu ích giúp người dùng không phải cuộn trang quá nhiều lần.
+Về tối ưu hóa bố cục màn hình (Layout Optimization), bản vẽ thiết kế ban đầu có một số khoảng trắng và thẻ thông tin phân bổ chưa hợp lý cho các kích thước màn hình tỷ lệ dài (19.5:9 hoặc 20:9). Trên sản phẩm hoàn thiện, nhóm đã tái cấu trúc lại các thẻ thông tin (Card Component) và thanh phân đoạn (\texttt{PetCareTabBar}), tăng mật độ hiển thị hữu ích giúp người dùng không phải cuộn trang quá nhiều lần.
 
-    \item \textbf{Cải tiến vượt bậc ở phân hệ Bản đồ:}
-    Trên bản thiết kế Figma, bản đồ chỉ được mô phỏng dưới dạng hình ảnh tĩnh. Khi triển khai thực tế, nhóm đã tích hợp thành công hệ thống bản đồ mở \textbf{OpenStreetMap (OSM)}, đồng thời phát triển 2 chế độ xem chuyên biệt:
-    \begin{itemize}
-        \item \textit{Chế độ xem gợi ý:} Tự động tính toán khoảng cách theo GPS và nhóm các cơ sở thú y theo các bán kính tiện lợi (3km, 5km, 10km).
-        \item \textit{Chế độ xem trên bản đồ:} Cho phép người dùng tương tác trực tiếp, hiển thị vị trí định vị hiện tại và vẽ tuyến đường di chuyển thực tế theo đường xe chạy đến phòng khám đã chọn.
-    \end{itemize}
+Về cải tiến ở phân hệ Bản đồ, trên bản thiết kế Figma ban đầu, bản đồ chỉ được mô phỏng dưới dạng hình ảnh tĩnh. Khi triển khai thực tế, nhóm đã tích hợp thành công hệ thống bản đồ mở \textbf{OpenStreetMap (OSM)}, đồng thời phát triển hai chế độ xem chuyên biệt: chế độ xem gợi ý tự động tính toán khoảng cách theo GPS và nhóm các cơ sở thú y theo các bán kính tiện lợi (3km, 5km, 10km), cùng chế độ xem trực tiếp trên bản đồ cho phép người dùng tương tác, hiển thị vị trí định vị hiện tại và vẽ tuyến đường di chuyển thực tế theo đường xe chạy đến phòng khám đã chọn.
 
-    \item \textbf{Nâng cao tính tiện lợi trong thao tác tương tác:}
-    Tại màn hình Trang chủ và màn hình Lịch, thay vì phải chuyển vào màn hình chỉnh sửa chi tiết như nguyên mẫu thiết kế, sản phẩm thực tế đã bổ sung các nút tick chọn hoàn thành nhanh ngay trên thẻ danh sách, giúp tiết kiệm thời gian đáng kể cho chủ nuôi.
-
-    \item \textbf{Linh hoạt trong quy trình xác thực:}
-    Nhằm tạo điều kiện thuận lợi nhất cho người dùng mới trải nghiệm trước khi tạo tài khoản chính thức, ứng dụng đã bổ sung tính năng ``Dùng thử ngay với tài khoản Khách'' (Guest Mode) và đăng nhập nhanh bằng Google Sign-In bên cạnh luồng đăng nhập truyền thống.
-\end{itemize}
+Bên cạnh đó, để nâng cao tính tiện lợi trong thao tác tương tác tại màn hình Trang chủ và màn hình Lịch, thay vì phải chuyển vào màn hình chỉnh sửa chi tiết như nguyên mẫu thiết kế, sản phẩm thực tế đã bổ sung các nút tick chọn hoàn thành nhanh ngay trên thẻ danh sách, giúp tiết kiệm thời gian đáng kể cho chủ nuôi. Đồng thời, nhằm tạo điều kiện thuận lợi nhất cho người dùng mới trải nghiệm trước khi tạo tài khoản chính thức, ứng dụng đã bổ sung tính năng ``Dùng thử ngay với tài khoản Khách'' (Guest Mode) và đăng nhập nhanh bằng Google Sign-In bên cạnh luồng đăng nhập truyền thống.
 
 \begin{figure}[H]
     \centering
@@ -207,7 +175,4 @@ Khi tiến hành lập trình giao diện thực tế bằng \textbf{Jetpack Com
 \end{figure}
 
 \subsection{Đánh giá so sánh và kinh nghiệm rút ra}
-\begin{itemize}
-    \item \textbf{Mức độ tương đồng về mặt nhận diện:} Sản phẩm hoàn thiện đạt độ tương đồng trên 90\% so với bản vẽ Figma về bảng màu, tỷ lệ kích thước chữ và hệ thống biểu tượng, bảo đảm tính nhất quán trong trải nghiệm người dùng.
-    \item \textbf{Bài học kinh nghiệm về quản lý tài nguyên:} Quá trình chuyển từ thiết kế sang ứng dụng thực tế cho thấy sự chênh lệch lớn về năng lực phần cứng giữa các thiết bị. Việc lưu trữ tạm thời ảnh đại diện trên bộ nhớ RAM là giải pháp tình thế giúp giảm tải chi phí bộ nhớ đám mây trong giai đoạn thử nghiệm; tuy nhiên, đối với các dòng máy có dung lượng RAM thấp, nhóm đã nhận diện được nguy cơ gây gián đoạn ứng dụng để tập trung khắc phục trong phiên bản cập nhật kế tiếp.
-\end{itemize}
+Khi đối chiếu hai phiên bản, sản phẩm hoàn thiện đạt độ tương đồng trên 90\% về mặt nhận diện hình ảnh so với bản vẽ Figma từ bảng màu, tỷ lệ kích thước chữ đến hệ thống biểu tượng, bảo đảm tính nhất quán trong trải nghiệm người dùng. Về khía cạnh kỹ thuật, quá trình chuyển từ thiết kế sang ứng dụng thực tế cho thấy sự chênh lệch lớn về năng lực phần cứng giữa các thiết bị. Việc lưu trữ tạm thời ảnh đại diện trên bộ nhớ RAM là giải pháp tình thế giúp giảm tải chi phí bộ nhớ đám mây trong giai đoạn thử nghiệm; tuy nhiên, đối với các dòng máy có dung lượng RAM thấp, nhóm đã nhận diện được nguy cơ gây gián đoạn ứng dụng để tập trung khắc phục trong phiên bản cập nhật kế tiếp.
