@@ -2,103 +2,212 @@
 \chapter{KẾT QUẢ VÀ ĐÁNH GIÁ}
 \label{chap:ket_qua_danh_gia}
 
-\section{Kết quả và đánh giá về chức năng chung}
-\label{sec:danh_gia_chuc_nang_chung}
+\section{Kết quả và đánh giá về chức năng}
+\label{sec:danh_gia_chuc_nang}
 
-Qua quá trình thử nghiệm nghiêm ngặt trên cả môi trường máy ảo Android Emulator và thiết bị Android vật lý thực tế (Samsung Galaxy S21, Xiaomi Redmi Note 12), các phân hệ chức năng nền tảng của ứng dụng đều vận hành ổn định và đạt kết quả đề ra:
+Qua quá trình thử nghiệm nghiêm ngặt trên cả môi trường máy ảo Android Emulator và thiết bị Android vật lý thực tế, các phân hệ chức năng nền tảng của ứng dụng đều vận hành ổn định và đạt kết quả đề ra:
 
-\begin{enumerate}
-    \item \textbf{Phân hệ Xác thực và Đăng nhập:}
-    \begin{itemize}
-        \item Đăng nhập bằng tài khoản Email/Mật khẩu diễn ra chuẩn xác; thời gian xác thực trung bình với máy chủ Firebase Authentication dao động từ 1.0 đến 1.4 giây tùy điều kiện mạng.
-        \item Tính năng đăng nhập một chạm với Google thông qua \texttt{CredentialManager} hoạt động mượt mà, tự động lấy tên hiển thị và ảnh đại diện để điền sẵn vào hồ sơ người dùng mới.
-        \item Luồng khôi phục mật khẩu thông qua mã xác minh OTP hoạt động tin cậy, tự động giới hạn thời gian hiệu lực của mã trong 5 phút để bảo đảm an toàn thông tin.
-    \end{itemize}
-
-    \item \textbf{Phân hệ Trang chủ và Bảng điều khiển (Home Dashboard):}
-    \begin{itemize}
-        \item Màn hình chính tổng hợp trực quan tình trạng thể trạng của thú cưng đang được chọn: Cân nặng hiện tại, thân nhiệt ($38.4^\circ\text{C}$), mức độ vận động hàng ngày ($8.240$ bước) và chế độ ăn uống ($2/2$ bữa đạt yêu cầu).
-        \item Danh sách công việc cần làm trong ngày được hiển thị dưới dạng thẻ ngắn gọn, cho phép người dùng tick chọn hoàn thành ngay trên màn hình chính mà không cần chuyển màn hình.
-    \end{itemize}
-\end{enumerate}
-
-\section{Kết quả và đánh giá về các chức năng chuyên sâu}
-\label{sec:danh_gia_chuc_nang_chuyen_sau}
-
-\subsection{Chức năng quản lý hồ sơ thú cưng}
-Hệ thống cho phép người dùng khởi tạo và quản lý không giới hạn số lượng thú cưng trên một tài khoản. Việc chuyển đổi giữa các thú cưng thông qua dải biểu tượng tròn ở đầu màn hình diễn ra tức thì (dưới 50ms) nhờ việc lưu trữ trạng thái \texttt{currentSelectedPetId} trong \texttt{PetRepository}. Khi chuyển thú cưng, toàn bộ dữ liệu tiêm chủng, đơn thuốc và lịch trình tương ứng đều được lọc lại một cách tự động.
-
-\subsection{Sổ sức khỏe điện tử (Health Hub)}
-Đây là phân hệ cốt lõi giải quyết bài toán thất lạc dữ liệu y tế của người nuôi thú cưng:
+\subsection{Phân hệ xác thực và đăng nhập}
+\label{subsec:kq_xac_thuc}
 \begin{itemize}
-    \item \textbf{Tiêm chủng (Vaccination):} Quản lý rõ ràng danh sách các mũi tiêm với nhãn phân biệt màu sắc: màu xanh lá cho trạng thái ``Đã tiêm'' và màu cam nổi bật cảnh báo cho các mũi ``Nhắc lại''. Người dùng dễ dàng theo dõi thời hạn để đưa thú cưng đi tiêm chủng đúng kỳ.
-    \item \textbf{Đơn thuốc (Medication):} Cung cấp thông tin chi tiết tên thuốc, liều lượng dùng trong ngày và đếm lùi số lượng viên còn lại, giúp người nuôi không bị quên hoặc nhầm lẫn liều lượng.
-    \item \textbf{Nhật ký bệnh án (Medical Record Book):} Lưu trữ các đợt khám bệnh bất thường cùng hình ảnh chứng minh y khoa, tạo thành một cuốn bệnh án điện tử có cấu trúc khoa học phục vụ đắc lực cho bác sĩ thú y khi tiếp nhận khám lâm sàng.
-    \item \textbf{Lịch sử cân nặng và Khám tổng quát:} Ghi chép chi tiết chỉ số cân nặng qua các tháng, hỗ trợ phát hiện sớm các dấu hiệu suy dinh dưỡng hoặc béo phì ở vật nuôi.
+    \item Đăng nhập bằng tài khoản Email/Mật khẩu diễn ra chuẩn xác; thời gian xác thực trung bình với máy chủ Firebase Authentication dao động từ 1.0 đến 1.4 giây tùy điều kiện mạng.
+    \item Tính năng đăng nhập một chạm với Google hoạt động mượt mà, tự động lấy tên hiển thị và ảnh đại diện để điền sẵn vào hồ sơ người dùng mới.
+    \item Luồng khôi phục mật khẩu thông qua gmail, giúp đặt lại mật khẩu một cách nhanh chóng.
 \end{itemize}
 
-\subsection{Chức năng Lịch trình thông minh (Calendar \& Reminders)}
-Lịch trình hiển thị theo cấu trúc dạng tuần thông minh. Các sự kiện chăm sóc được phân loại rõ ràng theo từng loại biểu tượng (khám bệnh, tiêm ngừa, uống thuốc, tắm rửa, giờ ăn). Thuật toán sắp xếp tự động đẩy các sự kiện chưa hoàn thành lên vị trí ưu tiên để thu hút sự chú ý của người nuôi.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{fig_4_1_auth.png}
+    \caption{Nhóm chức năng xác thực và đăng nhập}
+    \label{fig:nhom_chuc_nang_xac_thuc}
+    \source{Ảnh chụp màn hình thực tế từ ứng dụng PetCareApp}
+\end{figure}
 
-\subsection{Bản đồ dịch vụ thú y (Google Maps Integration)}
+\subsection{Phân hệ trang chủ}
+\label{subsec:kq_trang_chu}
 \begin{itemize}
-    \item Tích hợp bản đồ vệ tinh và bản đồ giao thông tương tác cao, tự động định vị vị trí người dùng thông qua GPS của thiết bị.
-    \item Hệ thống lọc theo 3 nhóm danh mục chính (Phòng khám Thú y, Spa chăm sóc, Cửa hàng thức ăn).
-    \item Thuật toán Haversine tính toán khoảng cách chuẩn xác, hiển thị ngay trên thẻ thông tin tóm tắt kèm nút gọi điện khẩn cấp và nút mở ứng dụng Google Maps chỉ đường.
+    \item Tại màn hình chính tổng hợp trực quan danh sách thú cưng và thông tin tóm tắt: Tên, giống loài, tuổi, cân nặng.
+    \item Dịch vụ và tiện ích hiển thị dưới dạng các mục riêng lẻ: Đặt lịch khám, nhật ký sức khỏe, nhắc nhở ăn uống, mẹo chăm sóc.
+    \item Danh sách lịch trình được hiển thị dưới dạng thẻ ngắn gọn cho phép người dùng tick chọn hoàn thành ngay khi làm xong.
 \end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{fig_4_2_home.png}
+    \caption{Nhóm chức năng trang chủ}
+    \label{fig:nhom_chuc_nang_trang_chu}
+    \source{Ảnh chụp màn hình thực tế từ ứng dụng PetCareApp}
+\end{figure}
+
+\subsection{Phân hệ sức khỏe}
+\label{subsec:kq_suc_khoe}
+\begin{itemize}
+    \item Hiển thị danh sách thú cưng và tình trạng sức khỏe kèm cân nặng của riêng từng thú cưng.
+    \item Chi tiết sức khỏe hiển thị các thông tin sức khỏe cơ bản của thú cưng: Cân nặng, nhiệt độ, hoạt động, ăn uống, tiêm phòng, thuốc và xem sổ bệnh.
+    \item Lịch sức khỏe hiển thị các thông tin như: Tiêm phòng, cân nặng, khám định kỳ.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{fig_4_3_health.png}
+    \caption{Nhóm chức năng sức khỏe}
+    \label{fig:nhom_chuc_nang_suc_khoe}
+    \source{Ảnh chụp màn hình thực tế từ ứng dụng PetCareApp}
+\end{figure}
+
+\subsection{Phân hệ lịch}
+\label{subsec:kq_lich}
+\begin{itemize}
+    \item Lịch chăm sóc hiển thị các công việc sắp tới dưới dạng thẻ giúp người dùng dễ dàng quan sát.
+    \item Thêm và chỉnh sửa lịch một cách dễ dàng và phân biệt với từng thú cưng.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{fig_4_4_calendar.png}
+    \caption{Nhóm chức năng lịch}
+    \label{fig:nhom_chuc_nang_lich}
+    \source{Ảnh chụp màn hình thực tế từ ứng dụng PetCareApp}
+\end{figure}
+
+\subsection{Phân hệ bản đồ}
+\label{subsec:kq_ban_do}
+\begin{itemize}
+    \item Bản đồ hiển thị một cách trực quan hai chế độ: xem gợi ý và xem trên bản đồ.
+    \item Chế độ xem gợi ý hiển thị các cơ sở thú y quanh người dùng theo GPS với các mốc 3km, 5km và 10km.
+    \item Chế độ xem trên bản đồ sử dụng hệ thống bản đồ của OpenStreetMap, hiển thị vị trí GPS của người dùng và các cơ sở thú y trên bản đồ, có thể hiển thị đường đi từ vị trí người dùng tới vị trí cơ sở thú y theo đường xe chạy.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{fig_4_5_map.png}
+    \caption{Nhóm chức năng bản đồ}
+    \label{fig:nhom_chuc_nang_ban_do}
+    \source{Ảnh chụp màn hình thực tế từ ứng dụng PetCareApp}
+\end{figure}
+
+\subsection{Phân hệ Profile}
+\label{subsec:kq_profile}
+\begin{itemize}
+    \item Hiển thị các thông tin người dùng, thông báo, cài đặt, trợ giúp và thú cưng của tôi.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{fig_4_6_profile_1.png}\\[8pt]
+    \includegraphics[width=0.7\textwidth]{fig_4_6_profile_2.png}
+    \caption{Nhóm chức năng profile và cài đặt tài khoản}
+    \label{fig:nhom_chuc_nang_profile}
+    \source{Ảnh chụp màn hình thực tế từ ứng dụng PetCareApp}
+\end{figure}
+
+\subsection{Đánh giá mức độ hoàn thiện các phân hệ chức năng}
+\label{subsec:bang_danh_gia_chuc_nang}
+
+Bảng~\ref{tab:danh_gia_chuc_nang} tổng hợp mức độ hoàn thiện thực tế sau khi kiểm tra toàn bộ các ca kiểm thử:
 
 \begin{table}[H]
-    \caption{Bảng đánh giá mức độ hoàn thiện các phân hệ chức năng thực tế}
+    \caption{Bảng đánh giá mức độ hoàn thiện các phân hệ chức năng}
     \label{tab:danh_gia_chuc_nang}
     \centering
     \renewcommand{\arraystretch}{1.2}
-    \begin{tabularx}{\textwidth}{|l|l|c|X|}
+    \begin{tabularx}{\textwidth}{|l|X|X|c|}
         \hline
-        \textbf{Phân hệ} & \textbf{Chức năng kiểm thử} & \textbf{Tỷ lệ đạt} & \textbf{Đánh giá kết quả} \\ \hline
+        \textbf{Phân hệ} & \textbf{Chức năng kiểm thử} & \textbf{Kiểm thử} & \textbf{Đánh giá} \\ \hline
         \multirow{3}{*}{Xác thực} 
-        & Đăng ký / Đăng nhập Email & 100\% & Hoạt động ổn định, kiểm tra hợp lệ tốt. \\ \cline{2-4}
-        & Google Sign-In (Credential Manager) & 100\% & Nhanh chóng, tự động lấy thông tin hồ sơ. \\ \cline{2-4}
-        & Quên mật khẩu / Xác minh OTP & 100\% & Mã OTP gửi nhanh, kiểm tra thời hạn chuẩn. \\ \hline
+        & Đăng nhập / đăng ký & Hoạt động ổn định, kiểm tra hợp lệ & Đạt \\ \cline{2-4}
+        & Google Sign-In & Nhanh chóng, tự động lấy thông tin hồ sơ & Đạt \\ \cline{2-4}
+        & Quên mật khẩu & Gửi mail khôi phục mật khẩu nhanh chóng & Đạt \\ \hline
         
-        \multirow{2}{*}{Thú cưng} 
-        & Thêm thú cưng thủ công & 100\% & Đầy đủ trường dữ liệu, lưu trữ thành công. \\ \cline{2-4}
-        & Chuyển đổi và chỉnh sửa thú cưng & 100\% & Cập nhật tức thời lên giao diện chính. \\ \hline
+        \multirow{3}{*}{Thú cưng} 
+        & Thêm thú cưng bằng AI & AI nhận diện tốt & Đạt \\ \cline{2-4}
+        & Thêm thú cưng thủ công & Chức năng hoạt động ổn, ít lỗi & Ổn \\ \cline{2-4}
+        & Xóa thú cưng & Xóa hoàn toàn thú cưng & Đạt \\ \hline
 
-        \multirow{4}{*}{Sức khỏe} 
-        & Quản lý sổ tiêm chủng & 100\% & Phân loại rõ ràng mũi đã tiêm và nhắc lại. \\ \cline{2-4}
-        & Quản lý đơn thuốc điều trị & 100\% & Hiển thị liều lượng và giờ uống chính xác. \\ \cline{2-4}
-        & Nhật ký bệnh án & 100\% & Lưu trữ đính kèm hình ảnh và cảm xúc. \\ \cline{2-4}
-        & Theo dõi cân nặng & 100\% & Biểu diễn số liệu thể trạng trực quan. \\ \hline
+        \multirow{3}{*}{Sức khỏe} 
+        & Tiêm phòng & Hoạt động tốt khi thêm, xóa và tích hoàn thành & Đạt \\ \cline{2-4}
+        & Thuốc & Hoạt động tốt khi thêm, xóa và tích hoàn thành & Đạt \\ \cline{2-4}
+        & Xem chi tiết sức khỏe & Xem được chi tiết thông tin cơ bản của thú cưng & Đạt \\ \hline
 
-        \multirow{2}{*}{Lịch trình} 
-        & Thêm mới và quản lý sự kiện & 100\% & Phân loại đa dạng theo hoạt động chăm sóc. \\ \cline{2-4}
-        & Đánh dấu hoàn thành việc cần làm & 100\% & Cập nhật thanh tiến độ trong ngày chính xác. \\ \hline
+        \multirow{3}{*}{Lịch} 
+        & Lịch chăm sóc & Hoạt động tốt khi thêm, xóa và tích hoàn thành & Đạt \\ \cline{2-4}
+        & Thông báo & Hiển thị thông báo khi được cho phép thông báo & Đạt \\ \cline{2-4}
+        & Lọc lịch theo thú cưng & Hoạt động ổn, tách biệt từng thú cưng & Đạt \\ \hline
 
         \multirow{2}{*}{Bản đồ} 
-        & Định vị GPS và hiển thị Marker & 100\% & Tọa độ chính xác, bản đồ tương tác mượt. \\ \cline{2-4}
-        & Lọc địa điểm và tính khoảng cách & 100\% & Công thức Haversine tính khoảng cách chuẩn. \\ \hline
+        & Xem bản đồ gợi ý & Hiển thị tốt các cơ sở thú cưng theo phạm vi & Đạt \\ \cline{2-4}
+        & Xem bản đồ trực tiếp & Hiển thị đúng cơ sở thú cưng và hiển thị đường di chuyển & Đạt \\ \hline
+
+        \multirow{3}{*}{Profile} 
+        & Điều chỉnh profile & Hoạt động tốt, nhận diện ảnh profile khi tải lên nhưng chỉ lưu trên RAM & Ổn \\ \cline{2-4}
+        & Đăng xuất / xóa tài khoản & Đăng xuất và xóa tài khoản hoạt động đúng kỳ vọng & Đạt \\ \cline{2-4}
+        & Cài đặt & Các thao tác trên cài đặt hoạt động đúng với kỳ vọng và thiết lập ban đầu & Đạt \\ \hline
     \end{tabularx}
     \source{Nhóm tác giả tổng hợp từ kết quả chạy kiểm thử thực tế}
 \end{table}
 
-\section{Đánh giá các chỉ tiêu phi chức năng}
+\section{Đánh giá phi chức năng}
 \label{sec:danh_gia_phi_chuc_nang}
 
-\subsection{Độ mượt mà và Tài nguyên phần cứng}
-Nhóm sử dụng công cụ Android Profiler trong Android Studio để đo đạc các thông số vận hành thực tế trên thiết bị Samsung Galaxy S21:
+Dựa vào quá trình kiểm tra thực tế, kết quả đạt được như sau:
 \begin{itemize}
-    \item \textbf{Tốc độ khung hình (Frame Rate):} Tốc độ dựng khung hình duy trì ổn định ở mức từ 58.5 đến 60 FPS trong suốt quá trình cuộn danh sách (LazyColumn) và chuyển tab, không ghi nhận khung hình bị đóng băng (frozen frame).
-    \item \textbf{Mức độ tiêu thụ RAM:} Ứng dụng chiếm dụng trung bình từ 85MB đến 130MB RAM khi chạy các tác vụ cơ bản và đạt tối đa khoảng 175MB khi mở bản đồ Google Maps có tải nhiều hình ảnh bitmap, hoàn toàn nằm trong ngưỡng an toàn của hệ điều hành.
-    \item \textbf{Mức độ tiêu hao CPU:} CPU duy trì dưới 5\% ở trạng thái chờ và từ 12\% đến 22\% khi người dùng thao tác chuyển đổi trang liên tục hoặc tương tác bản đồ.
+    \item \textbf{Hiệu năng:} Thời gian phản hồi duy trì ở mức dưới 5 giây trong điều kiện tốt.
+    \item \textbf{Tính ổn định:} Lỗi văng ứng dụng (Crash) có xảy ra tại các thiết bị có dung lượng RAM thấp; đối với các thiết bị có dung lượng RAM ổn định hoàn toàn không xảy ra lỗi.
+    \item \textbf{Bảo mật:} Thông tin cá nhân được bảo vệ ổn định và lưu trữ tại Cloud Firestore kèm hệ thống quy tắc bảo mật (Security Rules) chặt chẽ.
 \end{itemize}
 
-\subsection{Tính sẵn sàng và Khả năng chịu lỗi ngoại lệ}
-Khi thử nghiệm ngắt kết nối Internet trong lúc thực hiện thao tác thêm mũi tiêm hoặc chỉnh sửa lịch trình:
+\section{Trải nghiệm người dùng và chuẩn thiết kế}
+\label{sec:trai_nghiem_nguoi_dung}
+
+Ứng dụng tuân thủ nghiêm ngặt bảng hướng dẫn Material Design 3. Độ tương phản màu sắc chữ viết trên nền thẻ ổn định không gây khó nhìn, kích thước vùng chạm tối thiểu $48 \times 48\text{ dp}$ giúp người dùng dễ dàng thao tác trên thiết bị di động.
+
+\section{Thiết kế ban đầu và hiện tại}
+\label{sec:thiet_ke_ban_dau_hien_tai}
+
+Trong quá trình phát triển ứng dụng di động, việc chuyển đổi từ bản vẽ thiết kế giao diện (Prototype Design) sang mã nguồn thực thi thực tế (Production Code) đòi hỏi sự điều chỉnh linh hoạt để đảm bảo tính khả thi về mặt kỹ thuật, hiệu năng và trải nghiệm người dùng thực tế.
+
+\subsection{Bản vẽ thiết kế mẫu ban đầu (Prototype Figma)}
+Bản thiết kế ban đầu của dự án PetCareApp được nhóm xây dựng chi tiết trên công cụ Figma với mục tiêu định hình một hệ sinh thái chăm sóc thú cưng trực quan, gồm 41 màn hình và 161 luồng liên kết tương tác. Thiết kế mẫu hướng tới việc hoàn thiện các luồng thao tác người dùng theo chuẩn Material Design 3, sử dụng gam màu xanh ngọc chủ đạo biểu trưng cho sự sống và an toàn của vật nuôi (Hình~\ref{fig:thiet_ke_ban_dau}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth,height=0.72\textheight,keepaspectratio]{fig_4_7_design_initial.jpg}
+    \caption{Bản thiết kế giao diện và luồng tương tác ban đầu trên hệ thống Figma}
+    \label{fig:thiet_ke_ban_dau}
+    \source{Nhóm tác giả thiết kế trên hệ thống Figma}
+\end{figure}
+
+\subsection{Hiện thực hóa và cải tiến trên sản phẩm hiện tại}
+Khi tiến hành lập trình giao diện thực tế bằng \textbf{Jetpack Compose}, nhóm đã thực hiện nhiều tinh chỉnh quan trọng nhằm giải quyết các bài toán vận hành trên thiết bị di động thật (Hình~\ref{fig:san_pham_hien_tai}):
+
 \begin{itemize}
-    \item Ứng dụng không phát sinh lỗi văng ứng dụng (Crash).
-    \item Dữ liệu vẫn được hiển thị và cập nhật bình thường trên giao diện nhờ tầng nhớ đệm ngoại tuyến của Firestore SDK.
-    \item Khi tái kết nối Internet, toàn bộ dữ liệu mới được đồng bộ lên máy chủ đám mây trong vòng chưa đầy 1 giây mà không yêu cầu người dùng phải thao tác lại.
+    \item \textbf{Tối ưu hóa bố cục màn hình (Layout Optimization):}
+    Bản vẽ thiết kế ban đầu có một số khoảng trắng và thẻ thông tin phân bổ chưa tối ưu cho các kích thước màn hình tỷ lệ dài (19.5:9 hoặc 20:9). Trên sản phẩm hoàn thiện, nhóm đã tái cấu trúc lại các thẻ thông tin (Card Component) và thanh phân đoạn (\texttt{PetCareTabBar}), tăng mật độ hiển thị hữu ích giúp người dùng không phải cuộn trang quá nhiều lần.
+
+    \item \textbf{Cải tiến vượt bậc ở phân hệ Bản đồ:}
+    Trên bản thiết kế Figma, bản đồ chỉ được mô phỏng dưới dạng hình ảnh tĩnh. Khi triển khai thực tế, nhóm đã tích hợp thành công hệ thống bản đồ mở \textbf{OpenStreetMap (OSM)}, đồng thời phát triển 2 chế độ xem chuyên biệt:
+    \begin{itemize}
+        \item \textit{Chế độ xem gợi ý:} Tự động tính toán khoảng cách theo GPS và nhóm các cơ sở thú y theo các bán kính tiện lợi (3km, 5km, 10km).
+        \item \textit{Chế độ xem trên bản đồ:} Cho phép người dùng tương tác trực tiếp, hiển thị vị trí định vị hiện tại và vẽ tuyến đường di chuyển thực tế theo đường xe chạy đến phòng khám đã chọn.
+    \end{itemize}
+
+    \item \textbf{Nâng cao tính tiện lợi trong thao tác tương tác:}
+    Tại màn hình Trang chủ và màn hình Lịch, thay vì phải chuyển vào màn hình chỉnh sửa chi tiết như nguyên mẫu thiết kế, sản phẩm thực tế đã bổ sung các nút tick chọn hoàn thành nhanh ngay trên thẻ danh sách, giúp tiết kiệm thời gian đáng kể cho chủ nuôi.
+
+    \item \textbf{Linh hoạt trong quy trình xác thực:}
+    Nhằm tạo điều kiện thuận lợi nhất cho người dùng mới trải nghiệm trước khi tạo tài khoản chính thức, ứng dụng đã bổ sung tính năng ``Dùng thử ngay với tài khoản Khách'' (Guest Mode) và đăng nhập nhanh bằng Google Sign-In bên cạnh luồng đăng nhập truyền thống.
 \end{itemize}
 
-\subsection{Trải nghiệm người dùng và Chuẩn thiết kế}
-Ứng dụng tuân thủ nghiêm ngặt bảng hướng dẫn Material Design 3. Độ tương phản màu sắc của chữ viết trên nền thẻ đạt tỷ lệ tương phản tối thiểu 4.5:1, kích thước các vùng chạm (Touch Target) của nút bấm đều đạt chuẩn tối thiểu $48\times 48\text{ dp}$, giúp người dùng dễ dàng thao tác một tay trên các thiết bị di động màn hình lớn.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth,height=0.72\textheight,keepaspectratio]{fig_4_7_design_current.png}
+    \caption{Tổng thể các màn hình sản phẩm PetCareApp hoàn thiện thực tế trên thiết bị di động}
+    \label{fig:san_pham_hien_tai}
+    \source{Nhóm tác giả tổng hợp từ thiết bị thử nghiệm thực tế}
+\end{figure}
+
+\subsection{Đánh giá so sánh và kinh nghiệm rút ra}
+\begin{itemize}
+    \item \textbf{Mức độ tương đồng về mặt nhận diện:} Sản phẩm hoàn thiện đạt độ tương đồng trên 90\% so với bản vẽ Figma về bảng màu, tỷ lệ kích thước chữ và hệ thống biểu tượng, bảo đảm tính nhất quán trong trải nghiệm người dùng.
+    \item \textbf{Bài học kinh nghiệm về quản lý tài nguyên:} Quá trình chuyển từ thiết kế sang ứng dụng thực tế cho thấy sự chênh lệch lớn về năng lực phần cứng giữa các thiết bị. Việc lưu trữ tạm thời ảnh đại diện trên bộ nhớ RAM là giải pháp tình thế giúp giảm tải chi phí bộ nhớ đám mây trong giai đoạn thử nghiệm; tuy nhiên, đối với các dòng máy có dung lượng RAM thấp, nhóm đã nhận diện được nguy cơ gây gián đoạn ứng dụng để tập trung khắc phục trong phiên bản cập nhật kế tiếp.
+\end{itemize}
