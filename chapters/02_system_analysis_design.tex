@@ -128,7 +128,11 @@ Dựa trên cấu trúc thực tế của lớp \texttt{PetRepository} và các 
 Trong đó $\varphi_1, \varphi_2$ là vĩ độ và $\lambda_1, \lambda_2$ là kinh độ của hai điểm (theo đơn vị Radian); $\Delta \varphi = \varphi_2 - \varphi_1$, $\Delta \lambda = \lambda_2 - \lambda_1$; $R = 6.371\text{ km}$ là bán kính danh định trung bình của Trái Đất; và $d$ là khoảng cách mặt cầu thực tế giữa hai điểm (đơn vị km). Sau khi tính toán, khoảng cách $d$ được ánh xạ thành chuỗi văn bản thân thiện (ví dụ ``1.2 km'') và dùng làm tiêu chí sắp xếp tăng dần trong danh sách hiển thị của \texttt{MapViewModel}.
 
 \subsection{Thuật toán kiểm tra và chuẩn hóa dữ liệu đầu vào (Input Validation)}
-Lớp tiện ích \texttt{InputTypeUtils} sử dụng các biểu thức chính quy (Regular Expressions) để kiểm soát dữ liệu người dùng nhập vào biểu mẫu đăng ký và quản lý thú cưng. Cụ thể, biểu thức \texttt{\textasciicircum[A-Za-z0-9.\_\%+-]+@[A-Za-z0-9.-]+\textbackslash.[A-Za-z]\{2,6\}\$} bảo đảm người dùng nhập đúng định dạng email chuẩn RFC 5322; trường mật khẩu yêu cầu độ dài tối thiểu 6 ký tự theo tiêu chuẩn của Firebase Auth; và trường số điện thoại kiểm tra tiền tố mạng di động Việt Nam cùng độ dài 10 chữ số.
+Lớp tiện ích \texttt{InputTypeUtils} sử dụng các biểu thức chính quy (Regular Expressions) để kiểm soát dữ liệu người dùng nhập vào biểu mẫu đăng ký và quản lý thú cưng. Cụ thể, biểu thức chính quy dưới đây bảo đảm người dùng nhập đúng định dạng email chuẩn RFC 5322:
+\begin{center}
+    \texttt{\textasciicircum[A-Za-z0-9.\_\%+-]+@[A-Za-z0-9.-]+\textbackslash.[A-Za-z]\{2,6\}\$}
+\end{center}
+Bên cạnh đó, trường mật khẩu yêu cầu độ dài tối thiểu 6 ký tự theo tiêu chuẩn của Firebase Auth; và trường số điện thoại kiểm tra tiền tố mạng di động Việt Nam cùng độ dài 10 chữ số.
 
 \section{Thiết kế luồng hoạt động (Workflow \& User Flow)}
 \label{sec:luong_hoat_dong}
